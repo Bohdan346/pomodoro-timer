@@ -1,0 +1,59 @@
+{
+  "slug": "_scaffold",
+  "tasks": [
+    {
+      "id": "S1",
+      "title": "Create the Vite + React + TypeScript project structure and entry point",
+      "layer": "scaffold",
+      "deps": [],
+      "acs": [],
+      "dod": "`npm install` and `npm run build` succeed (tsc strict + vite build to dist/); `npm run dev` serves a placeholder App shell; folders src/core/, src/ui/ (with components/ and tokens.css), src/storage/ exist; src/main.tsx mounts src/ui/App.tsx",
+      "files_hint": ["package.json", "tsconfig.json", "vite.config.ts", "index.html", "src/main.tsx", "src/ui/App.tsx", "src/ui/App.module.css", "src/ui/tokens.css", "src/ui/components/", "src/core/", "src/storage/"]
+    },
+    {
+      "id": "S2",
+      "title": "Wire the test harness: Vitest + React Testing Library (jsdom) and Playwright, with smoke tests",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`npm test` runs green with a pure core smoke test and an `App renders` component test; `npm run test:e2e` builds, starts vite preview and passes an `app boots` Playwright smoke test",
+      "files_hint": ["vite.config.ts", "src/test/setup.ts", "src/core/smoke.test.ts", "src/ui/App.test.tsx", "playwright.config.ts", "e2e/smoke.spec.ts", "package.json"]
+    },
+    {
+      "id": "S3",
+      "title": "Add the settings storage adapter (versioned localStorage key, validate-on-read with defaults)",
+      "layer": "scaffold",
+      "deps": ["S2"],
+      "acs": [],
+      "dod": "src/storage/settings.ts exposes load/save for a versioned settings object under `pomodoro.settings.v1`; unit tests prove a save→load round-trip and fallback to defaults on missing/corrupt data; this stands in for migration tooling (no DB, ADR-0003)",
+      "files_hint": ["src/storage/settings.ts", "src/storage/settings.test.ts"]
+    },
+    {
+      "id": "S4",
+      "title": "Configure ESLint (flat config, typescript-eslint, react-hooks, core import boundary) and Prettier",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`npm run lint` passes on the skeleton; an import of react or src/ui from src/core/ is reported as an error (no-restricted-imports); `npm run format` runs Prettier",
+      "files_hint": ["eslint.config.js", ".prettierrc", ".prettierignore", "package.json"]
+    },
+    {
+      "id": "S5",
+      "title": "Add the GitHub Actions CI + GitHub Pages deploy workflow and set Vite base",
+      "layer": "scaffold",
+      "deps": ["S2", "S4"],
+      "acs": [],
+      "dod": "workflow YAML is valid; CI job runs npm ci, lint, test, test:e2e, build on push/PR; deploy job publishes dist/ to GitHub Pages on main only; vite.config.ts base is '/pomodoro-timer/' for production builds; commands match the map's machine keys",
+      "files_hint": [".github/workflows/ci.yml", "vite.config.ts"]
+    },
+    {
+      "id": "S6",
+      "title": "Write CLAUDE.md from the foundation conventions",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "CLAUDE.md states the commands, module boundaries (pure core, no Date.now in core), test layout, storage rule and styling approach exactly as in docs/architecture-map.md",
+      "files_hint": ["CLAUDE.md"]
+    }
+  ]
+}
