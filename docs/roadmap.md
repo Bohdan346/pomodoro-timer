@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-10"
+updated_at: "2026-12-11"
 ---
 
 # Roadmap — pomodoro-timer
@@ -19,7 +19,7 @@ The owner opens the Pomodoro timer in a browser at its GitHub Pages URL and runs
 
 | # | Slug | Step | Source | Size | Status |
 |---|---|---|---|:---:|---|
-| 1 | `_scaffold` | Project skeleton — the app builds, boots, tests and lints, and CI is ready | `architecture-map.md` §Module inventory | S | idea |
+| 1 | `_scaffold` | Project skeleton — the app builds, boots, tests and lints, and CI is ready | `architecture-map.md` §Module inventory | S | shipped |
 | 2 | [`focus-period`](features/focus-period/spec.md) | Run a focus period — start, pause and reset one focus countdown at the default length, drift-free in a background tab | `idea-brief.md` §7. Recommendation | S | spec'd |
 | 3 | `focus-break-cycle` | Focus/break cycle with long break — focus → short break, with a long break after every 4th focus session and a visible session counter | `idea-brief.md` §7. Recommendation | S | idea |
 | 4 | `period-end-cue` | End-of-period visual cue — the page and the tab title change when a period ends | `idea-brief.md` §7. Recommendation | XS | idea |
@@ -80,4 +80,4 @@ flowchart LR
 
 | Step | Shipped | Link |
 |---|---|---|
-| — | — | — |
+| 1 · `_scaffold` | 2026-12-08 | commit `8f3e4df` (CI workflow present, first run pending step 6) |
