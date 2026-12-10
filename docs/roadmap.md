@@ -20,7 +20,7 @@ The owner opens the Pomodoro timer in a browser at its GitHub Pages URL and runs
 | # | Slug | Step | Source | Size | Status |
 |---|---|---|---|:---:|---|
 | 1 | `_scaffold` | Project skeleton — the app builds, boots, tests and lints, and CI is ready | `architecture-map.md` §Module inventory | S | idea |
-| 2 | `focus-period` | Run a focus period — start, pause and reset one focus countdown at the default length, drift-free in a background tab | `idea-brief.md` §7. Recommendation | S | idea |
+| 2 | [`focus-period`](features/focus-period/spec.md) | Run a focus period — start, pause and reset one focus countdown at the default length, drift-free in a background tab | `idea-brief.md` §7. Recommendation | S | spec'd |
 | 3 | `focus-break-cycle` | Focus/break cycle with long break — focus → short break, with a long break after every 4th focus session and a visible session counter | `idea-brief.md` §7. Recommendation | S | idea |
 | 4 | `period-end-cue` | End-of-period visual cue — the page and the tab title change when a period ends | `idea-brief.md` §7. Recommendation | XS | idea |
 | 5 | `custom-durations` | Custom durations — set the focus, short-break and long-break lengths, saved across visits (the interval stays fixed at 4) | `idea-brief.md` §7. Recommendation | S | idea |
@@ -42,7 +42,7 @@ None. Every step can already be stated precisely; nothing is fog.
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D1 | Are the default lengths the classic 25 / 5 / 15 minutes? | grilling | human | 2 |
+| D1 | Are the default lengths the classic 25 / 5 / 15 minutes? Focus = 25 min is decided ([`focus-period` spec](features/focus-period/spec.md) §1); 5 / 15 are still open | grilling | human | 3 |
 | D2 | Should the design canon be set up with `/sdd:design-system` before the first UI step, as the architecture map recommends? | task | human | 2 |
 | D3 | Create the GitHub repo, push, and set Pages → Source to "GitHub Actions" | task | human | 6 |
 
