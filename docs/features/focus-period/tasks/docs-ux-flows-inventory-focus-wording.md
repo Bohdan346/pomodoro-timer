@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "XS"
 context_budget: "S"
 source: "_review/review-2026-12-12-r4.md R4-1"
-status: "todo"
-step: "SELECT"
+status: "done"
+step: "COMMIT"
 ---
 
 # T25 — Fix the ux-flows SCR-02 inventory row that still sends focus to Reset after a confirm
@@ -26,9 +26,9 @@ Review follow-up: **R4-1** in [`_review/review-2026-12-12-r4.md`](../_review/rev
 
 ## Checklist
 
-- [ ] `ux-flows.md` screen inventory, SCR-02 Exit column: decline → Reset, confirm → Start
+- [x] `ux-flows.md` screen inventory, SCR-02 Exit column: decline → Reset, confirm → Start
 
 ## Definition of Done
 
-- [ ] The SCR-02 inventory row in ux-flows.md says: decline → Reset, confirm → Start; no line in the feature's design docs still sends focus to Reset after a confirm.
-- [ ] `npm run lint` clean; `npm test` green
+- [x] The SCR-02 inventory row in ux-flows.md says: decline → Reset, confirm → Start; no line in the feature's design docs still sends focus to Reset after a confirm.
+- [x] `npm run lint` clean; `npm test` green

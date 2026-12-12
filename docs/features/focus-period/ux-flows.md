@@ -27,7 +27,7 @@ updated_at: "2026-12-12"
 | ID | Screen | Purpose | Entry | Exit |
 |---|---|---|---|---|
 | SCR-01 | Focus timer | The app's only page: shows the focus period's remaining time, its state as text, and the controls for that state (idle: Start · running: Pause, Reset · paused: Resume, Reset · finished: Start unavailable, Reset) | Opening or reloading the app (always idle at 25:00); returning to the tab from another window or after sleep; SCR-02 closing | SCR-02 when Reset needs a confirmation; otherwise the Owner never leaves it (switching tabs or closing it is outside the app) |
-| SCR-02 | Reset confirmation | An in-page question over SCR-01 asking the Owner to confirm resetting a focus period that is under way | Reset pressed on SCR-01 while running or paused, end time not yet passed | Back to SCR-01: idle at 25:00 on confirm; unchanged (or finished, if the end time passed meanwhile) on Cancel, Esc or a click outside. Keyboard focus returns to Reset |
+| SCR-02 | Reset confirmation | An in-page question over SCR-01 asking the Owner to confirm resetting a focus period that is under way | Reset pressed on SCR-01 while running or paused, end time not yet passed | Back to SCR-01: idle at 25:00 on confirm; unchanged (or finished, if the end time passed meanwhile) on Cancel, Esc or a click outside. Keyboard focus returns to Reset after a decline, and goes to Start (the primary control) after a confirm |
 
 ## Flows
 
