@@ -13,7 +13,7 @@
 | T3 | [Re-anchor the running state on a backward clock jump and clamp remaining time to [0, lengthMs]](./core-clock-jump-reanchoring.md) | domain | Богдан Желіба | S | T1 | done | COMMIT |
 | T4 | [Add the reset question to the reducer: resetPressed, resetConfirmed, resetDeclined and the stale Reset](./core-reset-question.md) | domain | Богдан Желіба | S | T1 | done | COMMIT |
 | T5 | [Create the shared Button component (primary/secondary, native disabled) and register it in the design canon](./ui-button-component.md) | ui | Богдан Желіба | S | — | done | COMMIT |
-| T6 | [Create the shared ConfirmDialog on a native <dialog> with Esc/backdrop decline and focus return, plus the jsdom stub](./ui-confirm-dialog-component.md) | ui | Богдан Желіба | M | T5 | todo | — |
+| T6 | [Create the shared ConfirmDialog on a native <dialog> with Esc/backdrop decline and focus return, plus the jsdom stub](./ui-confirm-dialog-component.md) | ui | Богдан Желіба | M | T5 | done | COMMIT |
 | T7 | [Build the useFocusPeriod hook: useReducer, Date.now, the next-second-boundary timeout and visibility/focus resync](./ui-use-focus-period-hook.md) | ui | Богдан Желіба | M | T1 | todo | — |
 | T8 | [Build the FocusTimer screen (SCR-01): mm:ss time, status text, controls per state, focus on Reset when finished](./ui-focus-timer-screen.md) | ui | Богдан Желіба | M | T2, T4, T5, T7 | todo | — |
 | T9 | [Wire the reset question (SCR-02) into FocusTimer: open, confirm, decline, countdown behind it and focus back on Reset](./ui-focus-timer-reset-question.md) | ui | Богдан Желіба | S | T6, T8 | todo | — |

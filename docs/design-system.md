@@ -53,6 +53,7 @@ Figma node; `implement` adds a row when it creates a new primitive.
 | Component | Source (`file:line` / node / URL) | States it supports | Notes |
 |---|---|---|---|
 | `Button` | `src/ui/components/Button.tsx:9` · Figma component set `7:15` | `variant=primary\|secondary` × default / focus (3px `--color-focus` ring) / disabled (native `disabled`, 40% opacity) | Native `<button>`, `type="button"` by default; forwards `ref` and every button prop. Radius 8px is a raw value (no radius token yet). Registered by focus-period T5 |
+| `ConfirmDialog` | `src/ui/components/ConfirmDialog.tsx:22` · Figma component `7:16` | closed / open (modal); declines via Cancel, Esc (`cancel` event) or backdrop click; confirms via the primary button | Native `<dialog>` + `showModal()`: inert page, focus trap, Esc. Initial focus on Cancel; on close focus moves to `returnFocusRef`. Copy comes from the caller. Width 400px, radius 12px and shadow `0 8px 24px rgb(0 0 0 / 20%)` are raw values. jsdom needs the stub in `src/test/setup.ts`. Registered by focus-period T6 |
 
 ## Interaction & writing conventions
 
