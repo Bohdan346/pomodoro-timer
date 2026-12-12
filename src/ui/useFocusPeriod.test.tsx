@@ -142,6 +142,19 @@ describe('useFocusPeriod', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('a return signal after a backward jump keeps the remaining time and one pending timer (AC-10)', () => {
+    const { result } = startedHook();
+    runFor(13 * 60_000 + 10); // 12:00 left
+    const before = result.current.view.remainingMs;
+    act(() => jumpClock(-2 * 3_600_000));
+    act(() => setVisibility('visible'));
+    expect(result.current.view.remainingMs).toBe(before);
+    expect(result.current.view.displayedSeconds).toBe(720);
+    expect(vi.getTimerCount()).toBe(1);
+    runFor(1000);
+    expect(result.current.view.displayedSeconds).toBe(719);
+  });
+
   it('removes its listeners on unmount', () => {
     const { result, unmount } = startedHook();
     const before = result.current.view;

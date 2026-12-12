@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "S"
 context_budget: "S"
 source: "_review/review-2026-12-12.md F1"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T13 — Test clock jumps on the rendered timer: backward jumps never add time, forward jumps count down or finish (AC-10)

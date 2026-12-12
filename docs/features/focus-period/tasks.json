@@ -275,7 +275,7 @@
         "src/ui/FocusTimer.test.tsx"
       ],
       "file": "docs/features/focus-period/tasks/ui-clock-jump-rendered.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",

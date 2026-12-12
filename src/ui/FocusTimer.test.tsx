@@ -272,3 +272,73 @@ describe('FocusTimer — reset question (SCR-02: AC-03, AC-04, AC-05, AC-15)', (
     expect(dialog()).not.toBeInTheDocument();
   });
 });
+
+describe('FocusTimer — clock jumps on the rendered timer (AC-10)', () => {
+  const shown = () => screen.getByText(/^\d\d:\d\d$/).textContent;
+  /** A return signal (window focus) makes the hook read the clock at once. */
+  const notice = () =>
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+
+  function runningAt12() {
+    renderTimer();
+    press('Start');
+    runFor(LENGTH - 720_000 + 10); // 12:00 left
+    expect(shown()).toBe('12:00');
+  }
+
+  it.each([
+    ['10 s', 10_000],
+    ['2 h', 2 * 3_600_000],
+  ])('a %s backward jump never adds time: still 12:00, then 11:59 a second later', (_, back) => {
+    runningAt12();
+    act(() => vi.setSystemTime(Date.now() - back));
+    notice();
+    expect(shown()).toBe('12:00');
+    runFor(1000);
+    expect(shown()).toBe('11:59');
+    expect(status()).toHaveTextContent('Running');
+  });
+
+  it('a backward jump nobody notices loses at most a second and never shows more than 12:00', () => {
+    runningAt12();
+    act(() => vi.setSystemTime(Date.now() - 2 * 3_600_000));
+    const seen: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
+      seen.push(shown()!);
+    }
+    expect(seen.every((v) => v === '12:00' || v === '11:59')).toBe(true);
+    expect(seen.at(-1)).toBe('11:59'); // counting again within 2 s of the jump
+  });
+
+  it('a forward jump not past the end shows less time left, never below 00:00', () => {
+    runningAt12();
+    act(() => vi.setSystemTime(Date.now() + 5 * 60_000));
+    notice();
+    expect(shown()).toBe('07:00');
+    expect(status()).toHaveTextContent('Running');
+    runFor(1000);
+    expect(shown()).toBe('06:59');
+  });
+
+  it('a forward jump past the end finishes the period: 00:00, finished message, focus on Reset', () => {
+    runningAt12();
+    act(() => vi.setSystemTime(Date.now() + 13 * 60_000));
+    notice();
+    expect(shown()).toBe('00:00');
+    expect(status()).toHaveTextContent(FINISHED_TEXT);
+    expect(button('Reset')).toHaveFocus();
+  });
+
+  it('a forward jump past the end is caught by the next timer even without a return signal', () => {
+    runningAt12();
+    act(() => vi.setSystemTime(Date.now() + 3_600_000));
+    runFor(1000);
+    expect(shown()).toBe('00:00');
+    expect(status()).toHaveTextContent(FINISHED_TEXT);
+  });
+});
