@@ -211,7 +211,7 @@
         "e2e/smoke.spec.ts"
       ],
       "file": "docs/features/focus-period/tasks/wiring-app-renders-focus-timer.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
