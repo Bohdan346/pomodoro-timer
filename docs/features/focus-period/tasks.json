@@ -256,6 +256,100 @@
       ],
       "file": "docs/features/focus-period/tasks/e2e-reset-and-return-flows.md",
       "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Test clock jumps on the rendered timer: backward jumps never add time, forward jumps count down or finish (AC-10)",
+      "layer": "ui",
+      "deps": [
+        "T3",
+        "T7",
+        "T8"
+      ],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "`src/ui/FocusTimer.test.tsx` and `src/ui/useFocusPeriod.test.tsx` cover every AC-10 jump through the hook path; the test is shown to fail when re-anchoring is removed from `settle`.",
+      "files_hint": [
+        "src/ui/useFocusPeriod.test.tsx",
+        "src/ui/FocusTimer.test.tsx"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-clock-jump-rendered.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Strengthen the AC-13 e2e check: act in a second, separate context and show the first tab keeps running and counting",
+      "layer": "tests",
+      "deps": [
+        "T10"
+      ],
+      "acs": [
+        "AC-13"
+      ],
+      "dod": "`e2e/smoke.spec.ts` AC-13 check acts in tab 2 and proves tab 1 is still running and counting; `npm run test:e2e` green.",
+      "files_hint": [
+        "e2e/smoke.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/e2e-second-tab-acts.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Add the three missing edge-case tests: paused with 0.4 s left, reload while running, Esc after finishing behind the question",
+      "layer": "tests",
+      "deps": [
+        "T2",
+        "T9",
+        "T12"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-05"
+      ],
+      "dod": "The three tests exist and pass; `npm test` and `npm run test:e2e` green.",
+      "files_hint": [
+        "src/core/focusPeriod.test.ts",
+        "src/ui/FocusTimer.test.tsx",
+        "e2e/focus-period.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/edge-cases-paused-reload-esc.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "Keep keyboard focus when a transition removes the focused control: move it to the replacement primary control",
+      "layer": "ui",
+      "deps": [
+        "T8",
+        "T9",
+        "T11"
+      ],
+      "acs": [],
+      "dod": "Focus never falls to `<body>` after a control press; component tests cover each transition; the e2e Tab-loop workaround is gone; gate clean.",
+      "files_hint": [
+        "src/ui/FocusTimer.tsx",
+        "src/ui/FocusTimer.test.tsx",
+        "e2e/focus-period.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-focus-follows-replaced-control.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Build the reset question body from lengthMs instead of the hard-coded 25:00",
+      "layer": "ui",
+      "deps": [
+        "T9"
+      ],
+      "acs": [],
+      "dod": "A component test with `lengthMs` = 10 min shows \"The timer goes back to 10:00.\"; the default still reads 25:00; gate clean.",
+      "files_hint": [
+        "src/ui/FocusTimer.tsx",
+        "src/ui/FocusTimer.test.tsx"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-dialog-body-from-length.md",
+      "status": "todo"
     }
   ]
 }
