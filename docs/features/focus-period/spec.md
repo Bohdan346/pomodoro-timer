@@ -2,7 +2,7 @@
 status: Draft
 owner: "Богдан Желіба"
 reviewers: ["Tech Lead", "Security Lead"]
-updated_at: "2026-12-10"
+updated_at: "2026-12-12"
 feature_size: "S"
 ---
 
@@ -21,7 +21,7 @@ The main reason for building it is learning: the project is taken through the fu
 
 Traceability:
 - Roadmap open decision D1 is resolved for this slice: the focus length is 25 minutes, fixed until `custom-durations` (owner decision, this session). The break lengths (5 and 15 minutes) are still open and will be confirmed in `focus-break-cycle` (see §8).
-- Time while the computer sleeps counts as elapsed. The remaining time shown is always kept between 00:00 and the focus length, even if the system clock jumps (owner decision, this session).
+- Time while the computer sleeps counts as elapsed. The remaining time shown is always kept between 00:00 and the focus length, even if the system clock jumps, and while running it never goes up: a backward clock jump does not add time (owner decision, this session; tightened in clarify).
 - The displayed seconds are rounded up, so 00:00 appears only when the period is finished (owner decision, this session).
 - Remaining time comes from the stored end time minus the current time, never from counting updates (ADR-0002, `architecture-map.md` §Conventions/Time).
 
@@ -74,47 +74,58 @@ Traceability:
 
 ## 5. Acceptance criteria
 
+**Controls per state** (applies to every AC below):
+
+| State | Controls shown |
+|---|---|
+| idle | Start |
+| running | Pause, Reset |
+| paused | Resume, Reset |
+| finished | Start (unavailable), Reset — Pause is not shown |
+
+“Unavailable” means the control stays visible but greyed out, is announced as unavailable, and is skipped by Tab.
+
 ### AC-01 (US-01) — happy
 
 **Given** the focus period is idle at 25:00
 **When** the Owner starts it
-**Then** the focus period is running, its remaining time counts down once per second from 25:00, and the controls offer Pause and Reset instead of Start
+**Then** the focus period is running, its remaining time counts down from 25:00 — while the tab is visible every value from 25:00 down to 00:01 appears exactly once, in order, none skipped or repeated — and the controls offer Pause and Reset instead of Start
 
 ### AC-02 (US-02) — happy
 
 **Given** the focus period is running with 12:34 left
-**When** the Owner pauses it, waits any length of time, and resumes it
-**Then** the remaining time stays at 12:34 for the whole pause and continues counting down from 12:34 after resuming; time spent paused does not count
+**When** the Owner pauses it, waits any length of time, and resumes it with Resume
+**Then** the remaining time stays at 12:34 for the whole pause and continues counting down from 12:34 after resuming; time spent paused does not count, and pausing keeps the exact remaining time rather than the rounded value shown, so the next change after resuming can come in under a second
 
 ### AC-03 (US-03) — happy
 
-**Given** the focus period is running or paused
-**When** the Owner chooses Reset and confirms
+**Given** the focus period is running or paused, however little time has passed (even a period paused while still showing 25:00)
+**When** the Owner chooses Reset, is asked to confirm, and confirms
 **Then** the focus period is idle at 25:00
 
 ### AC-04 (US-03) — error
 
 **Given** the focus period is running or paused
 **When** the Owner chooses Reset and then declines or dismisses the confirmation
-**Then** nothing changes: a running period kept counting down while the question was open, and a paused period keeps its remaining time
+**Then** nothing changes: a running period's remaining time stayed visible and kept counting down on screen behind the question while it was open, and a paused period keeps its remaining time. The question is part of the page, not a separate browser window. Choosing Cancel, pressing Esc and clicking outside the question all count as declining, and when the question closes, keyboard focus goes back to Reset
 
 ### AC-05 (US-03) — error
 
 **Given** the focus period is running with a few seconds left and the Owner has opened the Reset confirmation
 **When** the end time passes before the Owner answers
-**Then** declining shows the focus period as finished, and confirming makes it idle at 25:00
+**Then** the question stays open while the focus period finishes behind it (showing 00:00 and “Focus finished”), and keyboard focus stays in the question; declining closes it, shows the focus period as finished and puts keyboard focus on Reset, and confirming makes it idle at 25:00
 
 ### AC-06 (US-05) — happy
 
 **Given** the focus period is running
 **When** its remaining time reaches zero
-**Then** the focus period is finished: it shows 00:00 and the words “Focus finished”, Start and Pause are unavailable, Reset makes it idle at 25:00 straight away without a confirmation, and keyboard focus is on Reset
+**Then** the focus period is finished: it shows 00:00 and the message “Focus finished — press Reset to start a new focus period.”, Start is unavailable and Pause is not shown, Reset makes it idle at 25:00 straight away without a confirmation, and keyboard focus is on Reset
 
 ### AC-07 (US-05) — error
 
 **Given** the focus period is finished
 **When** the Owner looks for a way to start a new focus period
-**Then** Start is shown as unavailable, and the “Focus finished” message tells the Owner to reset before a new focus period can start
+**Then** Start is shown as unavailable, and the message “Focus finished — press Reset to start a new focus period.” tells the Owner to reset before a new focus period can start
 
 ### AC-08 (US-05) — domain invariant
 
@@ -132,7 +143,7 @@ Traceability:
 
 **Given** the focus period is running
 **When** the computer's clock jumps backwards or forwards
-**Then** the remaining time shown never goes above 25:00 or below 00:00, because remaining time always stays between zero and the focus length; a forward jump past the end time makes the focus period finished
+**Then** the remaining time shown never goes above 25:00 or below 00:00, because remaining time always stays between zero and the focus length; a backward jump never adds time: the countdown carries on from the value last shown (for example, 12:00 left and a 10-second or 2-hour backward jump → still 12:00, then 11:59 a second later); a forward jump past the end time makes the focus period finished
 
 ### AC-11 (US-04) — cross-context
 
@@ -144,7 +155,7 @@ Traceability:
 
 **Given** the focus period is running with 15:00 left
 **When** the computer sleeps for 30 minutes and the Owner returns to it
-**Then** the focus period is shown as finished as soon as the tab is visible again, because time asleep counts as elapsed
+**Then** the focus period is shown as finished within 1 second of the Owner returning — whichever comes first of the tab becoming visible, the window regaining focus, or the next screen update — because time asleep counts as elapsed. The automated test simulates sleep as a clock jump with no updates in between; real sleep is checked by hand at ship (§8)
 
 ### AC-13 (US-01) — authorization
 
@@ -155,8 +166,14 @@ Traceability:
 ### AC-14 (US-01) — error
 
 **Given** the focus period is idle
-**When** the Owner double-clicks Start quickly
-**Then** the focus period starts once and is running, not paused
+**When** the Owner double-clicks Start, so a press lands on Pause within half a second (500 ms) of Start
+**Then** the focus period starts once and is running, not paused: a Pause press within 500 ms of Start is ignored
+
+### AC-15 (US-05) — domain invariant
+
+**Given** the focus period is running, its end time has just passed, and the screen has not refreshed yet (for example, the tab was hidden)
+**When** the Owner presses Reset
+**Then** the focus period is shown as finished, with “Focus finished” and keyboard focus on Reset, and no confirmation is asked; only a second press of Reset makes it idle at 25:00, because a focus period whose end time has passed is always finished
 
 ## 6. Non-functional requirements
 
@@ -165,9 +182,9 @@ Traceability:
 | Accuracy of the remaining time shown, tab visible | within ±1 s of the true remaining time | component tests with fixed clock values |
 | Accuracy on return to the tab | correct to ±1 s within 1 s of the tab becoming visible, after any time hidden | end-to-end test that moves the clock forward with no screen updates, then shows the tab |
 | Finished state recognised, tab visible | ≤ 1 s after the end time | component test |
-| Finished state recognised, tab hidden | ≤ 60 s after the end time while the tab is hidden (the documented Chrome limit for hidden tabs); correct to ±1 s within 1 s of returning to the tab | manual check in Chrome before ship: hide the tab for at least 5 minutes and wait past the end time; the return is also covered by the end-to-end test above |
+| Finished state recognised, tab hidden | while the tab is hidden, the focus period's state becomes finished at the first update after the end time, ≤ 60 s late (the documented Chrome limit for hidden tabs); checked as state, since nothing is shown while hidden in this slice | component test that simulates the hidden-tab update rate (one update per 60 s) and checks the state, not the screen; the return to the tab is covered by the end-to-end test above |
 | Response to Start, Pause and Reset | visible change ≤ 100 ms after the Owner's action | end-to-end test |
-| Keyboard use and readable state | 100% of controls usable with Tab and Enter; the state (running, paused, Focus finished) is shown as text, not only by colour | end-to-end test using the keyboard only |
+| Keyboard use and readable state | 100% of available controls usable with Tab and Enter (unavailable controls are skipped); the state (running, paused, Focus finished) is shown as text, not only by colour | end-to-end test using the keyboard only |
 | Browsers | latest desktop Chrome | end-to-end tests in CI run on Chromium |
 
 ## 6.1 Security / privacy
@@ -184,7 +201,7 @@ Traceability:
 ## 7. Metrics / KPIs
 
 - **The feature completes the SDD lifecycle:** baseline 0 of 6 backbone stages (spec, design, tasks, implement, review, ship). Target 6 of 6, merged to main with CI green, before `focus-break-cycle` starts. Measured from the git history and the roadmap status.
-- **Acceptance criteria covered by automated tests:** baseline 0 of 14. Target 14 of 14 acceptance criteria with at least one passing automated test by `/sdd:review`.
+- **Acceptance criteria covered by automated tests:** baseline 0 of 15. Target 15 of 15 acceptance criteria with at least one passing automated test by `/sdd:review`.
 - **Daily use:** baseline 0. Target: the Owner completes at least one focus period to finished on at least 5 of the first 10 working days after the first GitHub Pages deploy. The app keeps no history, so this is measured by the Owner's own daily note.
 - **Timer accuracy defects:** baseline 0 recorded (there are no users yet). Target: 0 cases in the first 10 working days after the first deploy where the Owner sees a wrong remaining time or a period paused at 00:00. Measured by the Owner's own reports, and each defect is filed through `/sdd:fix`.
 
