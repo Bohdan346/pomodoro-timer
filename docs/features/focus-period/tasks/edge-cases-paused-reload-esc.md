@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "S"
 context_budget: "S"
 source: "_review/review-2026-12-12.md F3"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — Add the three missing edge-case tests: paused with 0.4 s left, reload while running, Esc after finishing behind the question

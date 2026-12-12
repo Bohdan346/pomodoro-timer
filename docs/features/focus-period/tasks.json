@@ -314,7 +314,7 @@
         "e2e/focus-period.spec.ts"
       ],
       "file": "docs/features/focus-period/tasks/edge-cases-paused-reload-esc.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",

@@ -372,3 +372,26 @@ test.describe('focus period — returning to the tab (US-04)', () => {
     await expect(button(page, 'Reset')).toBeFocused();
   });
 });
+
+test.describe('focus period — reloading (spec §3)', () => {
+  test('reloading while a period runs opens idle at 25:00 with no "leave this page?" warning', async ({
+    page,
+  }) => {
+    await openWithClock(page);
+    const dialogs: string[] = [];
+    page.on('dialog', (d) => {
+      dialogs.push(d.type());
+      void d.dismiss();
+    });
+    await button(page, 'Start').click();
+    await elapse(page, 5010);
+    await expect(time(page, '24:55')).toBeVisible();
+    await expect(status(page)).toHaveText('Running');
+
+    await page.reload();
+    await expect(time(page, '25:00')).toBeVisible();
+    await expect(status(page)).toHaveText('');
+    await expect(button(page, 'Start')).toBeEnabled();
+    expect(dialogs).toEqual([]);
+  });
+});

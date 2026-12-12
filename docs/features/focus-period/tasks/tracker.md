@@ -22,7 +22,7 @@
 | T12 | [Add Playwright checks for the reset question (confirm, Cancel, Esc, backdrop, finish behind it) and for returning to the tab or waking](./e2e-reset-and-return-flows.md) | tests | Богдан Желіба | M | T3, T9, T11 | done | COMMIT |
 | T13 | [Test clock jumps on the rendered timer: backward jumps never add time, forward jumps count down or finish (AC-10)](./ui-clock-jump-rendered.md) | ui | Богдан Желіба | S | T3, T7, T8 | done | COMMIT |
 | T14 | [Strengthen the AC-13 e2e check: act in a second, separate context and show the first tab keeps running and counting](./e2e-second-tab-acts.md) | tests | Богдан Желіба | S | T10 | done | COMMIT |
-| T15 | [Add the three missing edge-case tests: paused with 0.4 s left, reload while running, Esc after finishing behind the question](./edge-cases-paused-reload-esc.md) | tests | Богдан Желіба | S | T2, T9, T12 | todo | — |
+| T15 | [Add the three missing edge-case tests: paused with 0.4 s left, reload while running, Esc after finishing behind the question](./edge-cases-paused-reload-esc.md) | tests | Богдан Желіба | S | T2, T9, T12 | done | COMMIT |
 | T16 | [Keep keyboard focus when a transition removes the focused control: move it to the replacement primary control](./ui-focus-follows-replaced-control.md) | ui | Богдан Желіба | S | T8, T9, T11 | todo | — |
 | T17 | [Build the reset question body from lengthMs instead of the hard-coded 25:00](./ui-dialog-body-from-length.md) | ui | Богдан Желіба | XS | T9 | todo | — |
 

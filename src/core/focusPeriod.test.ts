@@ -157,6 +157,19 @@ describe('pause and resume (AC-02)', () => {
     expect(selectFocusView(tick(running, resumedAt + 400)).displayedSeconds).toBe(754);
   });
 
+  it('paused with 0.4 s left: shows 00:01, stays paused, finishes 0.4 s after resume', () => {
+    const at04 = T0 + LENGTH - 400;
+    const paused = pause(started(), at04);
+    expect(paused).toMatchObject({ status: 'paused', remainingMs: 400 });
+    expect(selectFocusView(paused).displayedSeconds).toBe(1); // 00:01, never 00:00 while paused
+    expect(tick(paused, at04 + 3_600_000)).toBe(paused);
+    const resumedAt = at04 + 3_600_000;
+    const running = resume(paused, resumedAt);
+    expect(tick(running, resumedAt + 399)).toMatchObject({ status: 'running' });
+    expect(selectFocusView(tick(running, resumedAt + 399)).displayedSeconds).toBe(1);
+    expect(tick(running, resumedAt + 400).status).toBe('finished');
+  });
+
   it('a Pause within 500 ms of Resume is applied: the guard covers Start only', () => {
     const paused = pause(started(), at1234);
     const running = resume(paused, at1234 + 10_000);

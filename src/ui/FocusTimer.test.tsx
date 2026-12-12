@@ -251,6 +251,18 @@ describe('FocusTimer — reset question (SCR-02: AC-03, AC-04, AC-05, AC-15)', (
       expect(pageReset()).toHaveFocus();
     });
 
+    it('Esc after finishing behind the question closes it: finished, focus on Reset', () => {
+      finishBehindDialog();
+      act(() => {
+        screen.getByRole('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
+      });
+      expect(dialog()).not.toBeInTheDocument();
+      expect(screen.getByText('00:00')).toBeInTheDocument();
+      expect(status()).toHaveTextContent(FINISHED_TEXT);
+      expect(button('Start')).toBeDisabled();
+      expect(pageReset()).toHaveFocus();
+    });
+
     it('confirming makes it idle at 25:00', () => {
       finishBehindDialog();
       fireEvent.click(inDialog('Reset'));
