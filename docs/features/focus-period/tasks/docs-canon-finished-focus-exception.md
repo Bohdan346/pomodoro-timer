@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "XS"
 context_budget: "S"
 source: "_review/review-2026-12-12-r3.md R3-3"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T23 — Add the finished-state exception to the design canon's focus-after-transition rule
@@ -26,9 +26,9 @@ Review follow-up: **R3-3** in [`_review/review-2026-12-12-r3.md`](../_review/rev
 
 ## Checklist
 
-- [ ] `docs/design-system.md` §Interaction: add the exception to "Focus after a transition"
+- [x] `docs/design-system.md` §Interaction: add the exception to "Focus after a transition"
 
 ## Definition of Done
 
-- [ ] `docs/design-system.md` focus-after-transition rule says a state may name its own focus target (focus-period finished → Reset, because Start is disabled).
-- [ ] `npm run lint` clean; `npm test` green
+- [x] `docs/design-system.md` focus-after-transition rule says a state may name its own focus target (focus-period finished → Reset, because Start is disabled).
+- [x] `npm run lint` clean; `npm test` green

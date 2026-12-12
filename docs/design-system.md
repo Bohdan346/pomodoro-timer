@@ -68,6 +68,7 @@ Figma node; `implement` adds a row when it creates a new primitive.
   reset removes the page's Reset), focus goes to the screen's primary control instead.
 - **Focus after a transition:** when a state change removes the control that has keyboard focus,
   focus moves to the screen's primary control (focus-period: Start / Pause / Resume), never to the
-  page. Focus never moves on first render.
+  page, unless the new state names its own focus target (focus-period: finished → Reset, because
+  Start is disabled there). Focus never moves on first render.
 - **Microcopy tone:** short, calm and plain: state the fact ("Paused", "Focus period finished")
   with no exclamation marks and no blame.
