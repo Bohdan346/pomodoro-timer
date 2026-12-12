@@ -430,3 +430,20 @@ describe('FocusTimer — focus follows the replaced control (spec §6 keyboard, 
     expect(pageReset()).toHaveFocus();
   });
 });
+
+describe('FocusTimer — reset question text follows lengthMs', () => {
+  it('a 10-minute period asks to go back to 10:00', () => {
+    render(<FocusTimer lengthMs={10 * 60_000} />);
+    expect(screen.getByText('10:00')).toBeInTheDocument();
+    press('Start');
+    runFor(5010);
+    fireEvent.click(
+      screen
+        .getAllByRole('button', { name: 'Reset', hidden: true })
+        .find((b) => !b.closest('dialog')) as HTMLElement,
+    );
+    const question = screen.getByRole('dialog', { name: 'Reset focus period?' });
+    expect(within(question).getByText('The timer goes back to 10:00.')).toBeInTheDocument();
+    expect(question).toHaveAccessibleDescription('The timer goes back to 10:00.');
+  });
+});

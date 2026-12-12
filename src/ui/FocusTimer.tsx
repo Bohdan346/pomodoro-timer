@@ -94,7 +94,7 @@ export function FocusTimer({ lengthMs }: { lengthMs: number }) {
       <ConfirmDialog
         open={resetQuestionOpen}
         title="Reset focus period?"
-        body="The timer goes back to 25:00."
+        body={`The timer goes back to ${formatTime(Math.ceil(lengthMs / 1000))}.`}
         cancelLabel="Cancel"
         confirmLabel="Reset"
         onConfirm={resetConfirmed}

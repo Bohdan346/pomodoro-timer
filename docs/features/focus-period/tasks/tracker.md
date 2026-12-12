@@ -24,6 +24,6 @@
 | T14 | [Strengthen the AC-13 e2e check: act in a second, separate context and show the first tab keeps running and counting](./e2e-second-tab-acts.md) | tests | Богдан Желіба | S | T10 | done | COMMIT |
 | T15 | [Add the three missing edge-case tests: paused with 0.4 s left, reload while running, Esc after finishing behind the question](./edge-cases-paused-reload-esc.md) | tests | Богдан Желіба | S | T2, T9, T12 | done | COMMIT |
 | T16 | [Keep keyboard focus when a transition removes the focused control: move it to the replacement primary control](./ui-focus-follows-replaced-control.md) | ui | Богдан Желіба | S | T8, T9, T11 | done | COMMIT |
-| T17 | [Build the reset question body from lengthMs instead of the hard-coded 25:00](./ui-dialog-body-from-length.md) | ui | Богдан Желіба | XS | T9 | todo | — |
+| T17 | [Build the reset question body from lengthMs instead of the hard-coded 25:00](./ui-dialog-body-from-length.md) | ui | Богдан Желіба | XS | T9 | done | COMMIT |
 
 **Total:** 17 tasks (T13–T17 are follow-ups from `_review/review-2026-12-12.md` F1–F5), ~11 person-days (S = ½ day, M = 1 day).
