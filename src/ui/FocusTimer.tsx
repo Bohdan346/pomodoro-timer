@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { FocusStatus } from '../core/index.ts';
 import { Button } from './components/Button.tsx';
+import { ConfirmDialog } from './components/ConfirmDialog.tsx';
 import styles from './FocusTimer.module.css';
 import { useFocusPeriod } from './useFocusPeriod.ts';
 
@@ -21,14 +22,16 @@ function formatTime(totalSeconds: number): string {
 
 /** SCR-01 — the focus timer: remaining time, state text and the controls for each state. */
 export function FocusTimer({ lengthMs }: { lengthMs: number }) {
-  const { view, start, pause, resume, resetPressed } = useFocusPeriod(lengthMs);
-  const { status, controls } = view;
+  const { view, start, pause, resume, resetPressed, resetConfirmed, resetDeclined } =
+    useFocusPeriod(lengthMs);
+  const { status, controls, resetQuestionOpen } = view;
   const resetRef = useRef<HTMLButtonElement>(null);
 
-  // Keyboard focus goes to Reset when the period finishes (AC-06, AC-08, AC-15).
+  // Keyboard focus goes to Reset when the period finishes (AC-06, AC-08, AC-15) — unless the
+  // reset question is open, which keeps focus until it closes (AC-05).
   useEffect(() => {
-    if (status === 'finished') resetRef.current?.focus();
-  }, [status]);
+    if (status === 'finished' && !resetQuestionOpen) resetRef.current?.focus();
+  }, [status, resetQuestionOpen]);
 
   return (
     <section className={styles.timer} aria-label="Focus timer">
@@ -58,6 +61,16 @@ export function FocusTimer({ lengthMs }: { lengthMs: number }) {
           </Button>
         )}
       </div>
+      <ConfirmDialog
+        open={resetQuestionOpen}
+        title="Reset focus period?"
+        body="The timer goes back to 25:00."
+        cancelLabel="Cancel"
+        confirmLabel="Reset"
+        onConfirm={resetConfirmed}
+        onCancel={resetDeclined}
+        returnFocusRef={resetRef}
+      />
     </section>
   );
 }

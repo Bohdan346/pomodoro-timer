@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FocusTimer } from './FocusTimer.tsx';
 
@@ -149,5 +149,126 @@ describe('FocusTimer — stale Pause (AC-08)', () => {
     expect(status()).toHaveTextContent(FINISHED_TEXT);
     expect(status()).not.toHaveTextContent('Paused');
     expect(button('Reset')).toHaveFocus();
+  });
+});
+
+describe('FocusTimer — reset question (SCR-02: AC-03, AC-04, AC-05, AC-15)', () => {
+  const dialog = () => screen.queryByRole('dialog', { name: 'Reset focus period?' });
+  const inDialog = (name: string) =>
+    within(screen.getByRole('dialog')).getByRole('button', { name });
+  /** The page's own Reset button, outside the dialog. */
+  const pageReset = () =>
+    screen
+      .getAllByRole('button', { name: 'Reset', hidden: true })
+      .find((b) => !b.closest('dialog')) as HTMLElement;
+
+  function startAndRun(ms: number) {
+    renderTimer();
+    press('Start');
+    runFor(ms);
+  }
+
+  it('Reset on running opens "Reset focus period?" with Cancel focused; confirm → idle 25:00 (AC-03)', () => {
+    startAndRun(60_010);
+    fireEvent.click(pageReset());
+    expect(dialog()).toBeInTheDocument();
+    expect(within(dialog()!).getByText('The timer goes back to 25:00.')).toBeInTheDocument();
+    expect(inDialog('Cancel')).toHaveFocus();
+    fireEvent.click(inDialog('Reset'));
+    expect(dialog()).not.toBeInTheDocument();
+    expect(screen.getByText('25:00')).toBeInTheDocument();
+    expect(button('Start')).toBeEnabled();
+  });
+
+  it('Reset on a period paused at 25:00 opens the question; confirm → idle (AC-03)', () => {
+    renderTimer();
+    press('Start');
+    act(() => vi.setSystemTime(T0 + 600));
+    press('Pause');
+    expect(screen.getByText('25:00')).toBeInTheDocument();
+    fireEvent.click(pageReset());
+    expect(dialog()).toBeInTheDocument();
+    fireEvent.click(inDialog('Reset'));
+    expect(status()).toBeEmptyDOMElement();
+    expect(button('Start')).toBeEnabled();
+  });
+
+  it('Cancel on running → unchanged, the countdown kept running behind it, focus back on Reset (AC-04)', () => {
+    startAndRun(60_010); // 24:00
+    fireEvent.click(pageReset());
+    runFor(3000);
+    expect(screen.getByText('23:57')).toBeInTheDocument();
+    expect(dialog()).toBeInTheDocument();
+    fireEvent.click(inDialog('Cancel'));
+    expect(dialog()).not.toBeInTheDocument();
+    expect(status()).toHaveTextContent('Running');
+    expect(pageReset()).toHaveFocus();
+    runFor(1000);
+    expect(screen.getByText('23:56')).toBeInTheDocument();
+  });
+
+  it('Esc on paused → unchanged remaining time, focus back on Reset (AC-04)', () => {
+    startAndRun(LENGTH - 754_000 + 10); // 12:34
+    press('Pause');
+    fireEvent.click(pageReset());
+    act(() => {
+      screen.getByRole('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
+    });
+    expect(dialog()).not.toBeInTheDocument();
+    expect(status()).toHaveTextContent('Paused');
+    expect(screen.getByText('12:34')).toBeInTheDocument();
+    expect(pageReset()).toHaveFocus();
+  });
+
+  it('a backdrop click declines (AC-04)', () => {
+    startAndRun(10_010);
+    fireEvent.click(pageReset());
+    fireEvent.click(screen.getByRole('dialog'));
+    expect(dialog()).not.toBeInTheDocument();
+    expect(status()).toHaveTextContent('Running');
+  });
+
+  describe('finishing behind the open question (AC-05)', () => {
+    function finishBehindDialog() {
+      startAndRun(LENGTH - 3000 + 10); // 00:03
+      fireEvent.click(pageReset());
+      runFor(3500);
+    }
+
+    it('the question stays open with focus in it while 00:00 and "Focus finished" show behind', () => {
+      finishBehindDialog();
+      expect(dialog()).toBeInTheDocument();
+      expect(screen.getByText('00:00')).toBeInTheDocument();
+      expect(status()).toHaveTextContent(FINISHED_TEXT);
+      expect(inDialog('Cancel')).toHaveFocus();
+    });
+
+    it('declining shows finished with focus on Reset', () => {
+      finishBehindDialog();
+      fireEvent.click(inDialog('Cancel'));
+      expect(dialog()).not.toBeInTheDocument();
+      expect(status()).toHaveTextContent(FINISHED_TEXT);
+      expect(pageReset()).toHaveFocus();
+    });
+
+    it('confirming makes it idle at 25:00', () => {
+      finishBehindDialog();
+      fireEvent.click(inDialog('Reset'));
+      expect(dialog()).not.toBeInTheDocument();
+      expect(screen.getByText('25:00')).toBeInTheDocument();
+      expect(button('Start')).toBeEnabled();
+    });
+  });
+
+  it('a stale Reset shows finished with no question and focus on Reset; a second Reset → idle (AC-15)', () => {
+    startAndRun(LENGTH - 4990); // 00:05
+    act(() => vi.setSystemTime(T0 + LENGTH + 2000)); // end passed, no timer has run
+    fireEvent.click(pageReset());
+    expect(dialog()).not.toBeInTheDocument();
+    expect(status()).toHaveTextContent(FINISHED_TEXT);
+    expect(pageReset()).toHaveFocus();
+    fireEvent.click(pageReset());
+    expect(screen.getByText('25:00')).toBeInTheDocument();
+    expect(dialog()).not.toBeInTheDocument();
   });
 });

@@ -191,7 +191,7 @@
         "src/ui/FocusTimer.test.tsx"
       ],
       "file": "docs/features/focus-period/tasks/ui-focus-timer-reset-question.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
