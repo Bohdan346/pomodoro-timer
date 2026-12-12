@@ -1,0 +1,261 @@
+{
+  "slug": "focus-period",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Define the focus-period state, actions and settle-first reducer with start, tick and the view selector",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-06",
+        "AC-09"
+      ],
+      "dod": "src/core/focusPeriod.test.ts passes table tests with fixed now values for start → running at 25:00, tick → rounded-up seconds down to 00:01, tick at or after endsAt → finished at 00:00, and the controls per state.",
+      "files_hint": [
+        "src/core/focusPeriod.ts",
+        "src/core/focusPeriod.test.ts",
+        "src/core/index.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/core-focus-period-state-and-settle.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Add pause and resume to the reducer, with the stale-screen Pause rule and the 500 ms Start guard",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08",
+        "AC-14"
+      ],
+      "dod": "src/core/focusPeriod.test.ts passes table tests for pause keeping the exact remainingMs, resume from it, a stale Pause settling to finished, and a Pause within 500 ms of Start being ignored.",
+      "files_hint": [
+        "src/core/focusPeriod.ts",
+        "src/core/focusPeriod.test.ts",
+        "src/core/index.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/core-pause-resume-and-start-guard.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Re-anchor the running state on a backward clock jump and clamp remaining time to [0, lengthMs]",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-12"
+      ],
+      "dod": "src/core/focusPeriod.test.ts passes table tests for a 10 s and a 2 h backward jump keeping 12:00 then 11:59, a forward jump shortening the time, a forward jump past endsAt finishing, and a 30-minute sleep (clock jump with no ticks) finishing.",
+      "files_hint": [
+        "src/core/focusPeriod.ts",
+        "src/core/focusPeriod.test.ts",
+        "src/core/index.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/core-clock-jump-reanchoring.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Add the reset question to the reducer: resetPressed, resetConfirmed, resetDeclined and the stale Reset",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-15"
+      ],
+      "dod": "src/core/focusPeriod.test.ts passes table tests for every reset branch: open the question on running/paused, confirm → idle at full length (also after finishing behind it), decline → unchanged or settled finished, finished → idle with no question, stale Reset → finished with no question.",
+      "files_hint": [
+        "src/core/focusPeriod.ts",
+        "src/core/focusPeriod.test.ts",
+        "src/core/index.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/core-reset-question.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Create the shared Button component (primary/secondary, native disabled) and register it in the design canon",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "src/ui/components/Button.test.tsx passes: renders a native button per variant, a disabled Button is announced as disabled and skipped by Tab, and Button is listed in docs/design-system.md.",
+      "files_hint": [
+        "src/ui/components/Button.tsx",
+        "src/ui/components/Button.module.css",
+        "src/ui/components/Button.test.tsx",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-button-component.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Create the shared ConfirmDialog on a native <dialog> with Esc/backdrop decline and focus return, plus the jsdom stub",
+      "layer": "ui",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-04"
+      ],
+      "dod": "src/ui/components/ConfirmDialog.test.tsx passes: open shows the title, body, Cancel then the confirm button with initial focus on Cancel; Cancel, the cancel event (Esc) and a backdrop click each call onCancel; confirm calls onConfirm; on close, focus goes to the returnFocus element.",
+      "files_hint": [
+        "src/ui/components/ConfirmDialog.tsx",
+        "src/ui/components/ConfirmDialog.module.css",
+        "src/ui/components/ConfirmDialog.test.tsx",
+        "src/test/setup.ts",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-confirm-dialog-component.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Build the useFocusPeriod hook: useReducer, Date.now, the next-second-boundary timeout and visibility/focus resync",
+      "layer": "ui",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-11",
+        "AC-12"
+      ],
+      "dod": "src/ui/useFocusPeriod.test.tsx passes with fake timers: every value 25:00…00:01 appears once, finished within 1 s of endsAt while visible, finished at the first 60 s throttled tick while hidden, an immediate resync on visibilitychange and focus, and exactly one pending timer (also after a StrictMode double effect).",
+      "files_hint": [
+        "src/ui/useFocusPeriod.ts",
+        "src/ui/useFocusPeriod.test.tsx"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-use-focus-period-hook.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Build the FocusTimer screen (SCR-01): mm:ss time, status text, controls per state, focus on Reset when finished",
+      "layer": "ui",
+      "deps": [
+        "T2",
+        "T4",
+        "T5",
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "src/ui/FocusTimer.test.tsx passes with fake timers for the idle, running, paused and finished states of SCR-01: 25:00 after Start, the controls per state, Paused keeping 12:34, a stale Pause showing finished, and on finish 00:00 + the finished message + a disabled Start + no Pause + focus on Reset.",
+      "files_hint": [
+        "src/ui/FocusTimer.tsx",
+        "src/ui/FocusTimer.module.css",
+        "src/ui/FocusTimer.test.tsx"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-focus-timer-screen.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Wire the reset question (SCR-02) into FocusTimer: open, confirm, decline, countdown behind it and focus back on Reset",
+      "layer": "ui",
+      "deps": [
+        "T6",
+        "T8"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-15"
+      ],
+      "dod": "src/ui/FocusTimer.test.tsx passes the reset cases: Reset on running/paused opens \"Reset focus period?\", confirm → idle 25:00, Cancel/Esc → unchanged with focus on Reset and the countdown still running behind it, finishing behind the open dialog keeps it open, and a stale Reset shows finished with no dialog.",
+      "files_hint": [
+        "src/ui/FocusTimer.tsx",
+        "src/ui/FocusTimer.module.css",
+        "src/ui/FocusTimer.test.tsx"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-focus-timer-reset-question.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Replace the App placeholder with <FocusTimer lengthMs={FOCUS_LENGTH_MS} /> and update the App and smoke tests",
+      "layer": "wiring",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-13"
+      ],
+      "dod": "src/ui/App.test.tsx and e2e/smoke.spec.ts pass against the real screen: the app opens idle at 25:00 with Start, and a second page in the same browser context also opens idle at 25:00 while the first one runs.",
+      "files_hint": [
+        "src/ui/App.tsx",
+        "src/ui/App.module.css",
+        "src/ui/App.test.tsx",
+        "e2e/smoke.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/wiring-app-renders-focus-timer.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Add Playwright checks for start, pause/resume, double-click guard and finish, keyboard-only use and ≤ 100 ms response",
+      "layer": "tests",
+      "deps": [
+        "T10"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-06",
+        "AC-07",
+        "AC-14"
+      ],
+      "dod": "e2e/focus-period.spec.ts passes in Chromium for flows US-01, US-02 and US-05 (with page.clock), the keyboard-only walk (Tab/Enter, disabled Start skipped, role=status text, focus on Reset when finished) and the in-page ≤ 100 ms response check for Start, Pause and Reset.",
+      "files_hint": [
+        "e2e/focus-period.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/e2e-run-pause-finish-flows.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Add Playwright checks for the reset question (confirm, Cancel, Esc, backdrop, finish behind it) and for returning to the tab or waking",
+      "layer": "tests",
+      "deps": [
+        "T3",
+        "T9",
+        "T11"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-11",
+        "AC-12"
+      ],
+      "dod": "e2e/focus-period.spec.ts passes in Chromium for flow US-03 (confirm, Cancel, Esc, backdrop, focus trapped and returned to Reset, finish behind the open dialog) and flow US-04 (page.clock jump with no updates, faked visibilitychange/focus → 13:00 ± 1 s within 1 s, and finished after a 30-minute jump).",
+      "files_hint": [
+        "e2e/focus-period.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/e2e-reset-and-return-flows.md",
+      "status": "todo"
+    }
+  ]
+}
