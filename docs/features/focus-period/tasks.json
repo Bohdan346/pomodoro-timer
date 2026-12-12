@@ -350,6 +350,59 @@
       ],
       "file": "docs/features/focus-period/tasks/ui-dialog-body-from-length.md",
       "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Check in a real browser that a confirmed reset puts keyboard focus on Start",
+      "layer": "tests",
+      "deps": [
+        "T12",
+        "T16"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05"
+      ],
+      "dod": "`e2e/focus-period.spec.ts` asserts `toBeFocused()` on Start after both confirmed-reset paths; `npm run test:e2e` green.",
+      "files_hint": [
+        "e2e/focus-period.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/e2e-focus-after-confirmed-reset.md",
+      "status": "todo"
+    },
+    {
+      "id": "T19",
+      "title": "Record the focus rule from T16 in the SAD, the design canon and screens.md",
+      "layer": "docs",
+      "deps": [
+        "T16"
+      ],
+      "acs": [],
+      "dod": "sad.md, docs/design-system.md and screens.md agree with FocusTimer.tsx: if the focused control or the dialog opener is gone, focus goes to the primary control.",
+      "files_hint": [
+        "docs/features/focus-period/sad.md",
+        "docs/design-system.md",
+        "docs/features/focus-period/screens.md"
+      ],
+      "file": "docs/features/focus-period/tasks/docs-focus-rule-in-design-artifacts.md",
+      "status": "todo"
+    },
+    {
+      "id": "T20",
+      "title": "Add a same-context second-tab check for AC-13 next to the separate-context one",
+      "layer": "tests",
+      "deps": [
+        "T14"
+      ],
+      "acs": [
+        "AC-13"
+      ],
+      "dod": "`e2e/smoke.spec.ts` has both a separate-context and a same-context AC-13 check; `npm run test:e2e` green.",
+      "files_hint": [
+        "e2e/smoke.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/e2e-same-context-second-tab.md",
+      "status": "todo"
     }
   ]
 }

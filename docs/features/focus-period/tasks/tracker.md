@@ -25,5 +25,8 @@
 | T15 | [Add the three missing edge-case tests: paused with 0.4 s left, reload while running, Esc after finishing behind the question](./edge-cases-paused-reload-esc.md) | tests | Богдан Желіба | S | T2, T9, T12 | done | COMMIT |
 | T16 | [Keep keyboard focus when a transition removes the focused control: move it to the replacement primary control](./ui-focus-follows-replaced-control.md) | ui | Богдан Желіба | S | T8, T9, T11 | done | COMMIT |
 | T17 | [Build the reset question body from lengthMs instead of the hard-coded 25:00](./ui-dialog-body-from-length.md) | ui | Богдан Желіба | XS | T9 | done | COMMIT |
+| T18 | [Check in a real browser that a confirmed reset puts keyboard focus on Start](./e2e-focus-after-confirmed-reset.md) | tests | Богдан Желіба | XS | T12, T16 | todo | — |
+| T19 | [Record the focus rule from T16 in the SAD, the design canon and screens.md](./docs-focus-rule-in-design-artifacts.md) | docs | Богдан Желіба | XS | T16 | todo | — |
+| T20 | [Add a same-context second-tab check for AC-13 next to the separate-context one](./e2e-same-context-second-tab.md) | tests | Богдан Желіба | XS | T14 | todo | — |
 
-**Total:** 17 tasks (T13–T17 are follow-ups from `_review/review-2026-12-12.md` F1–F5), ~11 person-days (S = ½ day, M = 1 day).
+**Total:** 20 tasks (T13–T17 are follow-ups from `_review/review-2026-12-12.md` F1–F5; T18–T20 from `_review/review-2026-12-12-r2.md` R1–R3), ~11 person-days (S = ½ day, M = 1 day).
