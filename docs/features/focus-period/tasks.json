@@ -403,6 +403,76 @@
       ],
       "file": "docs/features/focus-period/tasks/e2e-same-context-second-tab.md",
       "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Fix the SAD and ux-flows lines that still send focus to Reset after every close of the reset question",
+      "layer": "docs",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "sad.md §5 ConfirmDialog bullet and ux-flows.md platform decision say: decline → Reset, confirm → Start; sad.md §8 accessibility row has its missing full stop.",
+      "files_hint": [
+        "docs/features/focus-period/sad.md",
+        "docs/features/focus-period/ux-flows.md"
+      ],
+      "file": "docs/features/focus-period/tasks/docs-reset-close-focus-wording.md",
+      "status": "todo"
+    },
+    {
+      "id": "T22",
+      "title": "Make the same-context AC-13 check act in tab 2 and show tab 1 keeps running",
+      "layer": "tests",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-13"
+      ],
+      "dod": "`e2e/smoke.spec.ts` same-context check starts and resets (confirmed) in tab 2 after it opens, then asserts tab 1 still shows Running with Pause; `npm run test:e2e` green.",
+      "files_hint": [
+        "e2e/smoke.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/e2e-same-context-second-tab-acts.md",
+      "status": "todo"
+    },
+    {
+      "id": "T23",
+      "title": "Add the finished-state exception to the design canon's focus-after-transition rule",
+      "layer": "docs",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-15"
+      ],
+      "dod": "`docs/design-system.md` focus-after-transition rule says a state may name its own focus target (focus-period finished → Reset, because Start is disabled).",
+      "files_hint": [
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/focus-period/tasks/docs-canon-finished-focus-exception.md",
+      "status": "todo"
+    },
+    {
+      "id": "T24",
+      "title": "Say in the design canon that the calling screen, not ConfirmDialog, handles the opener-gone focus fallback",
+      "layer": "docs",
+      "deps": [
+        "T19",
+        "T23"
+      ],
+      "acs": [],
+      "dod": "`docs/design-system.md` ConfirmDialog row and Confirmations rule say the caller must move focus itself when the opener is gone (see `focusWasLost` in `FocusTimer.tsx`).",
+      "files_hint": [
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/focus-period/tasks/docs-canon-confirmdialog-fallback-owner.md",
+      "status": "todo"
     }
   ]
 }

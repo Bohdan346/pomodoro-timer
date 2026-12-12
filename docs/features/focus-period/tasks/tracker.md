@@ -28,5 +28,9 @@
 | T18 | [Check in a real browser that a confirmed reset puts keyboard focus on Start](./e2e-focus-after-confirmed-reset.md) | tests | Богдан Желіба | XS | T12, T16 | done | COMMIT |
 | T19 | [Record the focus rule from T16 in the SAD, the design canon and screens.md](./docs-focus-rule-in-design-artifacts.md) | docs | Богдан Желіба | XS | T16 | done | COMMIT |
 | T20 | [Add a same-context second-tab check for AC-13 next to the separate-context one](./e2e-same-context-second-tab.md) | tests | Богдан Желіба | XS | T14 | done | COMMIT |
+| T21 | [Fix the SAD and ux-flows lines that still send focus to Reset after every close of the reset question](./docs-reset-close-focus-wording.md) | docs | Богдан Желіба | XS | T19 | todo | — |
+| T22 | [Make the same-context AC-13 check act in tab 2 and show tab 1 keeps running](./e2e-same-context-second-tab-acts.md) | tests | Богдан Желіба | XS | T20 | todo | — |
+| T23 | [Add the finished-state exception to the design canon's focus-after-transition rule](./docs-canon-finished-focus-exception.md) | docs | Богдан Желіба | XS | T19 | todo | — |
+| T24 | [Say in the design canon that the calling screen, not ConfirmDialog, handles the opener-gone focus fallback](./docs-canon-confirmdialog-fallback-owner.md) | docs | Богдан Желіба | XS | T19, T23 | todo | — |
 
-**Total:** 20 tasks (T13–T17 are follow-ups from `_review/review-2026-12-12.md` F1–F5; T18–T20 from `_review/review-2026-12-12-r2.md` R1–R3), ~11 person-days (S = ½ day, M = 1 day).
+**Total:** 24 tasks (T13–T17 are follow-ups from `_review/review-2026-12-12.md` F1–F5; T18–T20 from `_review/review-2026-12-12-r2.md` R1–R3; T21–T24 from `_review/review-2026-12-12-r3.md` R3-1..R3-4), ~11 person-days (S = ½ day, M = 1 day).
