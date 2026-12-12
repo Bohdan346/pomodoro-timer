@@ -402,7 +402,7 @@
         "e2e/smoke.spec.ts"
       ],
       "file": "docs/features/focus-period/tasks/e2e-same-context-second-tab.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

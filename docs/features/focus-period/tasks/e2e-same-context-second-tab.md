@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "XS"
 context_budget: "S"
 source: "_review/review-2026-12-12-r2.md R3"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T20 — Add a same-context second-tab check for AC-13 next to the separate-context one
@@ -30,10 +30,10 @@ Review follow-up: **R3** in [`_review/review-2026-12-12-r2.md`](../_review/revie
 
 ## Checklist
 
-- [ ] Keep the separate-context check
-- [ ] Add a check: tab 1 Start, `context.newPage()` shows idle 25:00, tab 1 still shows Running
+- [x] Keep the separate-context check
+- [x] Add a check: tab 1 Start, `context.newPage()` shows idle 25:00, tab 1 still shows Running
 
 ## Definition of Done
 
-- [ ] `e2e/smoke.spec.ts` has both a separate-context and a same-context AC-13 check; `npm run test:e2e` green.
-- [ ] `npm run lint` and `tsc -b` clean; `npm test` green
+- [x] `e2e/smoke.spec.ts` has both a separate-context and a same-context AC-13 check; `npm run test:e2e` green.
+- [x] `npm run lint` and `tsc -b` clean; `npm test` green

@@ -56,3 +56,26 @@ test('a second tab gets its own idle period; acting there leaves the first runni
 
   await otherContext.close();
 });
+
+test('a second tab in the same browser context also opens idle while the first keeps running (AC-13)', async ({
+  page,
+  context,
+}) => {
+  // Same context = shared localStorage and BroadcastChannel: a leak of timer state between
+  // tabs (spec §3 forbids storing it) would show up here, not in a separate context.
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Running');
+
+  const second = await context.newPage();
+  await second.goto('./');
+  await expect(second.getByText('25:00', { exact: true })).toBeVisible();
+  await expect(second.getByRole('status')).toHaveText('');
+  await expect(second.getByRole('button', { name: 'Start', exact: true })).toBeEnabled();
+  await expect(second.getByRole('button', { name: 'Pause', exact: true })).toHaveCount(0);
+
+  await expect(page.getByRole('status')).toHaveText('Running');
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+
+  await second.close();
+});
