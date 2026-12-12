@@ -99,9 +99,20 @@ export function focusPeriodReducer(
         lastNow: action.now,
       };
     case 'resetPressed':
+      if (settled.status === 'idle') return settled;
+      if (settled.status === 'finished') {
+        // Finished before this press → straight to idle, no question (AC-06).
+        // Finished only by this press's own settle → show finished first (AC-15).
+        return state.status === 'finished'
+          ? initialFocusPeriod(settled.lengthMs)
+          : { ...settled, resetQuestionOpen: false };
+      }
+      return settled.resetQuestionOpen ? settled : { ...settled, resetQuestionOpen: true };
     case 'resetConfirmed':
+      // Always idle at the full length, even if the period finished behind the question (AC-05).
+      return settled.resetQuestionOpen ? initialFocusPeriod(settled.lengthMs) : settled;
     case 'resetDeclined':
-      return settled;
+      return settled.resetQuestionOpen ? { ...settled, resetQuestionOpen: false } : settled;
     default: {
       const unknown: never = action;
       throw new Error(`Unknown focus-period action: ${JSON.stringify(unknown)}`);

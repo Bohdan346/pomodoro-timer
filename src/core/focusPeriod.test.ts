@@ -268,3 +268,112 @@ describe('sleep (AC-12)', () => {
     expect(tick(asleep, at1500 + 30 * 60_000).status).toBe('finished');
   });
 });
+
+const resetPressed = (state: FocusPeriodState, now: number) =>
+  focusPeriodReducer(state, { type: 'resetPressed', now });
+const resetConfirmed = (state: FocusPeriodState, now: number) =>
+  focusPeriodReducer(state, { type: 'resetConfirmed', now });
+const resetDeclined = (state: FocusPeriodState, now: number) =>
+  focusPeriodReducer(state, { type: 'resetDeclined', now });
+
+describe('reset question (AC-03, AC-04, AC-05, AC-06, AC-15)', () => {
+  const mid = T0 + 60_000;
+  const runningAt = () => tick(started(), mid);
+  const pausedAt = () => pause(started(), mid);
+
+  it.each([
+    ['running', runningAt],
+    ['paused', pausedAt],
+  ] as const)('Reset on %s opens the question and changes nothing else', (_, make) => {
+    const before = make();
+    const asked = resetPressed(before, mid);
+    expect(asked).toEqual({ ...before, resetQuestionOpen: true });
+    expect(selectFocusView(asked).resetQuestionOpen).toBe(true);
+  });
+
+  it('Reset on a period paused while still showing 25:00 opens the question (AC-03)', () => {
+    const paused = pause(started(), T0 + 500);
+    expect(selectFocusView(paused).displayedSeconds).toBe(1500);
+    expect(resetPressed(paused, T0 + 600).resetQuestionOpen).toBe(true);
+  });
+
+  it.each([
+    ['running', runningAt],
+    ['paused', pausedAt],
+  ] as const)('confirm on %s → idle at 25:00, question closed (AC-03)', (_, make) => {
+    const confirmed = resetConfirmed(resetPressed(make(), mid), mid + 2000);
+    expect(confirmed).toEqual(idle());
+    expect(selectFocusView(confirmed).displayedSeconds).toBe(1500);
+  });
+
+  it('decline on running → still running, the countdown kept going behind the question (AC-04)', () => {
+    const asked = resetPressed(runningAt(), mid);
+    const behind = tick(asked, mid + 3000);
+    expect(behind).toMatchObject({ status: 'running', resetQuestionOpen: true });
+    const declined = resetDeclined(behind, mid + 4000);
+    expect(declined).toEqual({ ...tick(runningAt(), mid + 4000), resetQuestionOpen: false });
+  });
+
+  it('decline on paused → paused with the same remaining time (AC-04)', () => {
+    const declined = resetDeclined(resetPressed(pausedAt(), mid), mid + 99_000);
+    expect(declined).toEqual(pausedAt());
+  });
+
+  describe('finishing behind the open question (AC-05)', () => {
+    const asked = () => resetPressed(tick(started(), T0 + LENGTH - 3000), T0 + LENGTH - 3000);
+    const finishedBehind = () => tick(asked(), T0 + LENGTH + 100);
+
+    it('the period finishes and the question stays open', () => {
+      expect(finishedBehind()).toMatchObject({ status: 'finished', resetQuestionOpen: true });
+      expect(selectFocusView(finishedBehind()).displayedSeconds).toBe(0);
+    });
+
+    it('confirm → idle at 25:00', () => {
+      expect(resetConfirmed(finishedBehind(), T0 + LENGTH + 200)).toEqual(idle());
+    });
+
+    it('decline → finished, question closed', () => {
+      expect(resetDeclined(finishedBehind(), T0 + LENGTH + 200)).toMatchObject({
+        status: 'finished',
+        resetQuestionOpen: false,
+      });
+    });
+
+    it('decline when the settle itself finishes the period → finished, question closed', () => {
+      expect(resetDeclined(asked(), T0 + LENGTH + 5)).toMatchObject({
+        status: 'finished',
+        resetQuestionOpen: false,
+      });
+    });
+
+    it('confirm when the settle itself finishes the period → idle', () => {
+      expect(resetConfirmed(asked(), T0 + LENGTH + 5)).toEqual(idle());
+    });
+  });
+
+  it('Reset on an already finished period → idle straight away, no question (AC-06)', () => {
+    const finished = tick(started(), T0 + LENGTH);
+    expect(resetPressed(finished, T0 + LENGTH + 10)).toEqual(idle());
+  });
+
+  it('a stale Reset → finished with no question; a second Reset → idle (AC-15)', () => {
+    const stale = resetPressed(tick(started(), T0 + LENGTH - 5000), T0 + LENGTH + 10);
+    expect(stale).toEqual({ status: 'finished', lengthMs: LENGTH, resetQuestionOpen: false });
+    expect(resetPressed(stale, T0 + LENGTH + 20)).toEqual(idle());
+  });
+
+  it('Reset on idle is unchanged', () => {
+    const state = idle();
+    expect(resetPressed(state, mid)).toBe(state);
+  });
+
+  it.each([
+    ['idle', idle],
+    ['paused', pausedAt],
+    ['finished', () => tick(started(), T0 + LENGTH)],
+  ] as const)('confirm or decline with no question open on %s is unchanged', (_, make) => {
+    const state = make();
+    expect(resetConfirmed(state, T0 + LENGTH * 2)).toBe(state);
+    expect(resetDeclined(state, T0 + LENGTH * 2)).toBe(state);
+  });
+});

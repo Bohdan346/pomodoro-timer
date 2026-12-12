@@ -82,7 +82,7 @@
         "src/core/index.ts"
       ],
       "file": "docs/features/focus-period/tasks/core-reset-question.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
