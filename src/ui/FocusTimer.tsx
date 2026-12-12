@@ -20,17 +20,42 @@ function formatTime(totalSeconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
+/**
+ * True when nothing useful holds focus: the page itself, or a control inside a dialog that has
+ * just closed (the browser then has nowhere to return focus to).
+ */
+function focusWasLost(): boolean {
+  const active = document.activeElement;
+  if (!active || active === document.body) return true;
+  const dialog = active.closest('dialog');
+  return dialog !== null && !dialog.open;
+}
+
 /** SCR-01 — the focus timer: remaining time, state text and the controls for each state. */
 export function FocusTimer({ lengthMs }: { lengthMs: number }) {
   const { view, start, pause, resume, resetPressed, resetConfirmed, resetDeclined } =
     useFocusPeriod(lengthMs);
   const { status, controls, resetQuestionOpen } = view;
   const resetRef = useRef<HTMLButtonElement>(null);
+  /** The one primary control on screen: Start (idle), Pause (running) or Resume (paused). */
+  const primaryRef = useRef<HTMLButtonElement>(null);
+  const previous = useRef({ status, resetQuestionOpen });
 
-  // Keyboard focus goes to Reset when the period finishes (AC-06, AC-08, AC-15) — unless the
-  // reset question is open, which keeps focus until it closes (AC-05).
+  // Keyboard focus after a transition (spec §6, QG-3). Finished → Reset (AC-06, AC-08, AC-15),
+  // unless the reset question is open, which keeps focus until it closes (AC-05). Otherwise, if
+  // the transition removed the focused control (Start → Pause, Pause → Resume, a confirmed reset,
+  // Reset on finished), focus moves to the new primary control instead of falling to the page.
   useEffect(() => {
-    if (status === 'finished' && !resetQuestionOpen) resetRef.current?.focus();
+    const changed =
+      previous.current.status !== status ||
+      previous.current.resetQuestionOpen !== resetQuestionOpen;
+    previous.current = { status, resetQuestionOpen };
+    if (!changed || resetQuestionOpen) return;
+    if (status === 'finished') {
+      resetRef.current?.focus();
+    } else if (focusWasLost()) {
+      primaryRef.current?.focus();
+    }
   }, [status, resetQuestionOpen]);
 
   return (
@@ -41,17 +66,22 @@ export function FocusTimer({ lengthMs }: { lengthMs: number }) {
       </p>
       <div className={styles.controls}>
         {controls.start !== 'hidden' && (
-          <Button variant="primary" onClick={start} disabled={controls.start === 'disabled'}>
+          <Button
+            ref={controls.start === 'enabled' ? primaryRef : undefined}
+            variant="primary"
+            onClick={start}
+            disabled={controls.start === 'disabled'}
+          >
             Start
           </Button>
         )}
         {controls.pause && (
-          <Button variant="secondary" onClick={pause}>
+          <Button ref={primaryRef} variant="secondary" onClick={pause}>
             Pause
           </Button>
         )}
         {controls.resume && (
-          <Button variant="primary" onClick={resume}>
+          <Button ref={primaryRef} variant="primary" onClick={resume}>
             Resume
           </Button>
         )}

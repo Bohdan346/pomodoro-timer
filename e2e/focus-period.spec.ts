@@ -117,8 +117,7 @@ test.describe('focus period — keyboard only (QG-3)', () => {
     await expect(status(page)).toHaveText('Running');
 
     await page.clock.runFor(1000); // past the 500 ms Start guard
-    await page.keyboard.press('Tab');
-    await expect(button(page, 'Pause')).toBeFocused();
+    await expect(button(page, 'Pause')).toBeFocused(); // focus moved from Start to Pause
     await page.keyboard.press('Tab');
     await expect(button(page, 'Reset')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
@@ -126,8 +125,7 @@ test.describe('focus period — keyboard only (QG-3)', () => {
     await page.keyboard.press('Enter');
     await expect(status(page)).toHaveText('Paused');
 
-    await page.keyboard.press('Tab');
-    await expect(button(page, 'Resume')).toBeFocused();
+    await expect(button(page, 'Resume')).toBeFocused(); // focus moved from Pause to Resume
     await page.keyboard.press('Enter');
     await expect(status(page)).toHaveText('Running');
 
@@ -143,14 +141,8 @@ test.describe('focus period — keyboard only (QG-3)', () => {
     await page.keyboard.press('Enter');
     await expect(time(page, '25:00')).toBeVisible();
     await expect(status(page)).toHaveText('');
-    // Reset unmounts in idle, so focus falls back to the page; Start must still be reachable by Tab.
-    // (The spec sets no focus target after a reset to idle.)
-    let reached = false;
-    for (let i = 0; i < 3 && !reached; i++) {
-      await page.keyboard.press('Tab');
-      reached = await button(page, 'Start').evaluate((el) => el === document.activeElement);
-    }
-    expect(reached).toBe(true);
+    // Reset is gone in idle, so focus moves to Start rather than falling to the page.
+    await expect(button(page, 'Start')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(status(page)).toHaveText('Running');
   });

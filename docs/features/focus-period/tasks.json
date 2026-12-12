@@ -333,7 +333,7 @@
         "e2e/focus-period.spec.ts"
       ],
       "file": "docs/features/focus-period/tasks/ui-focus-follows-replaced-control.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",

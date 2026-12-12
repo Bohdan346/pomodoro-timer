@@ -354,3 +354,79 @@ describe('FocusTimer — clock jumps on the rendered timer (AC-10)', () => {
     expect(status()).toHaveTextContent(FINISHED_TEXT);
   });
 });
+
+describe('FocusTimer — focus follows the replaced control (spec §6 keyboard, QG-3)', () => {
+  /** Press like a keyboard or mouse user: the control has focus when it is activated. */
+  const activate = (b: HTMLElement) => {
+    b.focus();
+    fireEvent.click(b);
+  };
+  const activateNamed = (name: string) => {
+    const b = button(name);
+    if (!b) throw new Error(`no ${name} button`);
+    activate(b);
+  };
+  const pageReset = () =>
+    screen
+      .getAllByRole('button', { name: 'Reset', hidden: true })
+      .find((b) => !b.closest('dialog')) as HTMLElement;
+
+  it('does not move focus on first render', () => {
+    renderTimer();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('Start → focus on Pause; Pause → focus on Resume; Resume → focus on Pause', () => {
+    renderTimer();
+    activateNamed('Start');
+    expect(button('Pause')).toHaveFocus();
+    act(() => vi.setSystemTime(Date.now() + 600));
+    activateNamed('Pause');
+    expect(status()).toHaveTextContent('Paused');
+    expect(button('Resume')).toHaveFocus();
+    activateNamed('Resume');
+    expect(status()).toHaveTextContent('Running');
+    expect(button('Pause')).toHaveFocus();
+  });
+
+  it('a Pause ignored by the 500 ms guard keeps focus on Pause', () => {
+    renderTimer();
+    activateNamed('Start');
+    act(() => vi.setSystemTime(Date.now() + 200));
+    activateNamed('Pause');
+    expect(status()).toHaveTextContent('Running');
+    expect(button('Pause')).toHaveFocus();
+  });
+
+  it('confirming the reset question → idle with focus on Start', () => {
+    renderTimer();
+    activateNamed('Start');
+    runFor(10_010);
+    activate(pageReset());
+    activate(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reset' }));
+    expect(screen.getByText('25:00')).toBeInTheDocument();
+    expect(button('Start')).toHaveFocus();
+  });
+
+  it('Reset on finished → idle with focus on Start', () => {
+    renderTimer();
+    activateNamed('Start');
+    runFor(LENGTH + 10);
+    expect(pageReset()).toHaveFocus();
+    activate(pageReset());
+    expect(status()).toBeEmptyDOMElement();
+    expect(button('Start')).toHaveFocus();
+  });
+
+  it('declining still returns focus to Reset, and finishing still focuses Reset', () => {
+    renderTimer();
+    activateNamed('Start');
+    runFor(LENGTH - 3000 + 10);
+    activate(pageReset());
+    activate(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    expect(pageReset()).toHaveFocus();
+    runFor(3500);
+    expect(status()).toHaveTextContent(FINISHED_TEXT);
+    expect(pageReset()).toHaveFocus();
+  });
+});

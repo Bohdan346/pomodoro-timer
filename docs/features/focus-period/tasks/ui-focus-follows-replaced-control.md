@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "S"
 context_budget: "S"
 source: "_review/review-2026-12-12.md F4"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T16 — Keep keyboard focus when a transition removes the focused control: move it to the replacement primary control
