@@ -47,12 +47,12 @@ none in Figma. Change a token in the CSS file first, then update the Figma varia
 
 ## Component inventory
 
-No shared components exist yet: `src/ui/components/` holds only `.gitkeep`. The first UI feature
-(focus-period) registers each primitive here as `implement` creates it, citing `file:line` and the
-Figma node.
+Shared primitives live in `src/ui/components/`. Each row cites the code (`file:line`) and the
+Figma node; `implement` adds a row when it creates a new primitive.
 
 | Component | Source (`file:line` / node / URL) | States it supports | Notes |
 |---|---|---|---|
+| `Button` | `src/ui/components/Button.tsx:9` · Figma component set `7:15` | `variant=primary\|secondary` × default / focus (3px `--color-focus` ring) / disabled (native `disabled`, 40% opacity) | Native `<button>`, `type="button"` by default; forwards `ref` and every button prop. Radius 8px is a raw value (no radius token yet). Registered by focus-period T5 |
 
 ## Interaction & writing conventions
 
