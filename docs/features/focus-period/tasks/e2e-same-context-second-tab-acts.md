@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "XS"
 context_budget: "S"
 source: "_review/review-2026-12-12-r3.md R3-2"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T22 — Make the same-context AC-13 check act in tab 2 and show tab 1 keeps running
@@ -30,10 +30,10 @@ Review follow-up: **R3-2** in [`_review/review-2026-12-12-r3.md`](../_review/rev
 
 ## Checklist
 
-- [ ] After tab 2 opens idle, press Start in tab 2, then Reset and confirm
-- [ ] Assert tab 1 still shows Running with Pause visible
+- [x] After tab 2 opens idle, press Start in tab 2, then Reset and confirm
+- [x] Assert tab 1 still shows Running with Pause visible
 
 ## Definition of Done
 
-- [ ] `e2e/smoke.spec.ts` same-context check starts and resets (confirmed) in tab 2 after it opens, then asserts tab 1 still shows Running with Pause; `npm run test:e2e` green.
-- [ ] `npm run lint` clean; `npm test` green
+- [x] `e2e/smoke.spec.ts` same-context check starts and resets (confirmed) in tab 2 after it opens, then asserts tab 1 still shows Running with Pause; `npm run test:e2e` green.
+- [x] `npm run lint` clean; `npm test` green

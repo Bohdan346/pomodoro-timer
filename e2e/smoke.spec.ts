@@ -62,7 +62,9 @@ test('a second tab in the same browser context also opens idle while the first k
   context,
 }) => {
   // Same context = shared localStorage and BroadcastChannel: a leak of timer state between
-  // tabs (spec §3 forbids storing it) would show up here, not in a separate context.
+  // tabs (spec §3 forbids storing it) would show up here, not in a separate context. Tab 2 must
+  // also act after it opens, because a broadcast or `storage` event only reaches tabs that
+  // already exist.
   await page.goto('./');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('Running');
@@ -74,8 +76,21 @@ test('a second tab in the same browser context also opens idle while the first k
   await expect(second.getByRole('button', { name: 'Start', exact: true })).toBeEnabled();
   await expect(second.getByRole('button', { name: 'Pause', exact: true })).toHaveCount(0);
 
+  // Act in tab 2: start, then reset with confirmation.
+  await second.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(second.getByRole('status')).toHaveText('Running');
+  await second.getByRole('button', { name: 'Reset', exact: true }).click();
+  await second
+    .getByRole('dialog', { name: 'Reset focus period?' })
+    .getByRole('button', { name: 'Reset', exact: true })
+    .click();
+  await expect(second.getByText('25:00', { exact: true })).toBeVisible();
+  await expect(second.getByRole('status')).toHaveText('');
+
+  // Tab 1 is untouched: still running, with Pause and no reset question.
   await expect(page.getByRole('status')).toHaveText('Running');
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Reset focus period?' })).toHaveCount(0);
 
   await second.close();
 });
