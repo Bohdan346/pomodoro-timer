@@ -230,6 +230,287 @@ sequenceDiagram
     end
 ```
 
+### Flow US-01 — Start a focus period
+
+Covers AC-01, AC-09, AC-14 and AC-13 (as a note). UI path: SCR-01 idle → SCR-01 running (`ux-flows.md` Flow US-01).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as <user>
+    participant U as <ui>
+    participant S as <service>
+    participant B as <external-system>
+
+    Note over O,S: Precondition: the focus period is idle at 25:00 on SCR-01, only Start is shown
+    O->>U: presses Start
+    U->>B: read the current time
+    B-->>U: now
+    U->>S: start, with now and the focus length
+    S->>S: settle, then set the end time, the start time and the last seen time
+    Note over U,S: holds the running state in tab memory only, nothing is persisted
+    S-->>U: running, rounded-up seconds give 25:00, controls Pause and Reset
+    U-->>O: shows 25:00, Running, Pause and Reset
+    opt Pause pressed within 500 ms of Start (a double-click on Start)
+        O->>U: presses Pause
+        U->>S: pause, with now
+        S->>S: settle, less than 500 ms since the start time, ignore the pause
+        S-->>U: unchanged, still running
+        U-->>O: keeps showing Running with Pause and Reset
+    end
+    U->>B: schedule one timeout for the next displayed-second boundary
+    loop each displayed-second boundary while the tab is visible
+        B-->>U: timeout fires
+        U->>B: read the current time
+        B-->>U: now
+        U->>S: tick, with now
+        S-->>U: still running, the next rounded-up value
+        U-->>O: shows the next value, 24:59 down to 00:01, each exactly once
+        U->>B: schedule the next boundary timeout
+    end
+    Note over O,B: A second tab or device loads its own ui and service, idle at 25:00. No channel links the tabs, so it cannot see, pause or reset this period (AC-13)
+    Note over O,S: Postcondition: running with a fixed end time, until the end time passes (Flow US-05)
+```
+
+### Flow US-02 — Pause and resume
+
+Covers AC-02 and AC-08. UI path: SCR-01 running → SCR-01 paused → SCR-01 running (`ux-flows.md` Flow US-02).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as <user>
+    participant U as <ui>
+    participant S as <service>
+    participant B as <external-system>
+
+    Note over O,S: Precondition: the focus period is running, for example with 12:34 shown, and more than 500 ms have passed since Start
+    O->>U: presses Pause
+    U->>B: read the current time
+    B-->>U: now
+    U->>S: pause, with now
+    S->>S: settle, has the end time passed?
+    alt end time not passed
+        S->>S: keep the exact remaining time, end time minus now, not the rounded value
+        Note over U,S: holds the paused state in tab memory only, nothing is persisted
+        S-->>U: paused at 12:34, controls Resume and Reset
+        U->>B: cancel the pending boundary timeout
+        U-->>O: shows 12:34, Paused, Resume and Reset
+        Note over O,B: any length of time passes, no timeout runs and 12:34 stays on screen
+        O->>U: presses Resume
+        U->>B: read the current time
+        B-->>U: now
+        U->>S: resume, with now
+        S->>S: set the end time to now plus the exact remaining time kept
+        S-->>U: running from the exact remaining time
+        U->>B: schedule a timeout for the next displayed-second boundary, possibly under a second away
+        U-->>O: shows Running, then 12:33, 12:32 and onwards
+    else end time already passed, the screen had not refreshed yet (AC-08)
+        S-->>U: finished at 00:00, the pause is not applied
+        U-->>O: shows 00:00 and Focus finished, Start unavailable, focus on Reset, never paused at 00:00
+    end
+    Note over O,S: Postcondition: running from the kept remaining time, or finished, never paused at 00:00
+```
+
+### Flow US-03 — Reset a focus period
+
+Covers AC-03, AC-04, AC-05 and AC-15. UI path: SCR-01 → SCR-02 reset question → SCR-01 (`ux-flows.md` Flow US-03).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as <user>
+    participant U as <ui>
+    participant S as <service>
+    participant B as <external-system>
+
+    Note over O,S: Precondition: the focus period is running or paused, however little time has passed, even paused at 25:00
+    O->>U: presses Reset
+    U->>B: read the current time
+    B-->>U: now
+    U->>S: resetPressed, with now
+    S->>S: settle, has the end time passed?
+    alt end time already passed, the screen had not refreshed yet (AC-15)
+        S-->>U: finished at 00:00, no question opened
+        U-->>O: shows 00:00 and Focus finished, focus on Reset, no question asked
+        Note over O,U: only a second press of Reset makes it idle at 25:00, see Flow US-05
+    else still running or paused
+        S->>S: open the reset question
+        Note over U,S: holds the question flag in tab memory only, nothing is persisted
+        S-->>U: same state, reset question open
+        U-->>O: opens SCR-02 over the timer as part of the page, keyboard focus inside the question
+        opt the period is running
+            loop each displayed-second boundary while the question is open
+                B-->>U: timeout fires
+                U->>S: tick, with now
+                S-->>U: still running, question still open
+                U-->>O: the countdown keeps going behind the question
+            end
+        end
+        opt the end time passes while the question is open (AC-05)
+            B-->>U: timeout fires at the end time
+            U->>S: tick, with now
+            S->>S: settle to finished, keep the question open
+            S-->>U: finished, question still open
+            U-->>O: shows 00:00 and Focus finished behind the question, focus stays in the question
+        end
+        alt Owner confirms (AC-03)
+            O->>U: confirms
+            U->>B: read the current time
+            B-->>U: now
+            U->>S: resetConfirmed, with now
+            S-->>U: idle at 25:00, question closed, even if the period finished behind it
+            U->>B: cancel the pending boundary timeout
+            U-->>O: closes the question, shows 25:00 with Start
+        else Owner declines with Cancel, Esc or a click outside (AC-04)
+            O->>U: declines
+            U->>B: read the current time
+            B-->>U: now
+            U->>S: resetDeclined, with now
+            S->>S: settle, then close the question and change nothing else
+            S-->>U: question closed, still running, still paused, or finished if the end time passed
+            U-->>O: closes the question, keyboard focus back on Reset
+        end
+    end
+    Note over O,S: Postcondition: idle at 25:00 after a confirm, otherwise the settled state with the question closed and focus on Reset
+```
+
+### Flow US-04 — Trust the timer after being away
+
+Covers AC-10, AC-11 and AC-12. UI path: SCR-01 running → away → SCR-01 running or finished (`ux-flows.md` Flow US-04).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as <user>
+    participant U as <ui>
+    participant S as <service>
+    participant B as <external-system>
+
+    Note over O,S: Precondition: the focus period is running, for example with 20:00 or 15:00 left
+    O->>B: leaves, works in another window or tab, or the computer sleeps
+    alt tab hidden
+        loop about once a minute, the browser throttles the timeout
+            B-->>U: throttled timeout fires
+            U->>S: tick, with now
+            S-->>U: still running with the true time left, or finished at the first update after the end time
+        end
+    else computer asleep
+        Note over U,B: no timeout runs, but the wall clock keeps moving, so time asleep counts as elapsed
+    end
+    O->>B: returns to the tab
+    B-->>U: the first of tab visible, window focused, or the next timeout
+    U->>B: read the current time
+    B-->>U: now
+    U->>S: tick, with now
+    S->>S: settle against the end time
+    alt end time not passed, for example 20:00 left and 7 min away (AC-11)
+        S-->>U: running with the true time left
+        U->>B: reschedule the timeout for the next displayed-second boundary
+        U-->>O: shows 13:00, give or take 1 s, within 1 s of returning
+    else end time passed, for example 15:00 left and 30 min asleep (AC-12)
+        S-->>U: finished at 00:00
+        U->>B: cancel the pending boundary timeout
+        U-->>O: shows 00:00 and Focus finished, focus on Reset, within 1 s of returning
+    end
+    Note over O,B: the system clock jumps while the period runs (AC-10)
+    B-->>U: next timeout, visibility or focus event
+    U->>B: read the current time
+    B-->>U: now, after the jump
+    U->>S: tick, with now
+    alt clock went backwards, now is earlier than the last seen time
+        S->>S: re-anchor, shift the end time and the start time by the size of the jump
+        Note over U,S: holds the re-anchored state in tab memory only, nothing is persisted
+        S-->>U: running, the value last shown, never above 25:00
+        U-->>O: for example 12:00 stays 12:00, then 11:59 a second later
+    else clock jumped forward, end time not reached
+        S-->>U: running with less time left, never below 00:00
+        U-->>O: shows the shorter remaining time
+    else clock jumped forward past the end time
+        S-->>U: finished at 00:00
+        U-->>O: shows 00:00 and Focus finished, focus on Reset
+    end
+    Note over O,S: Postcondition: the remaining time shown matches the wall clock within 1 s of returning, always between 00:00 and 25:00
+```
+
+### Flow US-05 — Know the period has finished
+
+Covers AC-06 and AC-07, plus the hidden-tab finish (spec §6, ≤ 60 s). AC-08 and AC-15 reach the same finished state from a stale screen (Flow US-02, Flow US-03). UI path: SCR-01 running → SCR-01 finished → SCR-01 idle (`ux-flows.md` Flow US-05).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as <user>
+    participant U as <ui>
+    participant S as <service>
+    participant B as <external-system>
+
+    Note over O,S: Precondition: the focus period is running and its remaining time is about to reach zero
+    alt tab visible
+        B-->>U: the boundary timeout fires at the end time
+    else tab hidden
+        B-->>U: the first throttled timeout after the end time, at most 60 s late
+    end
+    U->>B: read the current time
+    B-->>U: now
+    U->>S: tick, with now
+    S->>S: settle, the end time has passed, so the period becomes finished
+    Note over U,S: holds the finished state in tab memory only, nothing is persisted
+    S-->>U: finished at 00:00, controls Start unavailable and Reset, no Pause
+    U->>B: cancel the pending boundary timeout
+    U-->>O: shows 00:00 and Focus finished - press Reset to start a new focus period, keyboard focus on Reset
+    opt the Owner looks for a way to start a new period (AC-07)
+        O->>U: tabs to or clicks Start
+        U-->>O: Start stays greyed out, is announced as unavailable and is skipped by Tab, no action is sent
+        Note over O,U: the message tells the Owner to press Reset first
+    end
+    O->>U: presses Reset
+    U->>B: read the current time
+    B-->>U: now
+    U->>S: resetPressed, with now
+    S->>S: already finished, so go straight to idle with no question
+    S-->>U: idle at 25:00, control Start
+    U-->>O: shows 25:00 with Start, no confirmation asked
+    Note over O,S: Postcondition: idle at 25:00, ready for a new focus period (Flow US-01)
+```
+
+### Coverage: user stories and acceptance criteria
+
+Participants in the Flow US-0N blocks are generic: `<user>` is the Owner, `<ui>` is the Focus timer UI (SCR-01, SCR-02 and the clock hook), `<service>` is the Timer core, and `<external-system>` is the Browser runtime. All three are §5 containers. There is no `<data-store>`, because nothing is persisted (SAD §2).
+
+| User story | Flow(s) |
+|---|---|
+| US-01 Start a focus period | Flow US-01; Critical flow 1 |
+| US-02 Pause and resume | Flow US-02; Critical flow 2 (stale Pause) |
+| US-03 Reset a focus period | Flow US-03; Critical flow 2 |
+| US-04 Trust the timer after being away | Flow US-04; Critical flow 1 (alt branch) |
+| US-05 Know the period has finished | Flow US-05; Critical flow 1 (end) |
+
+| AC | Shown by |
+|---|---|
+| AC-01 | Flow US-01, the loop over displayed-second boundaries |
+| AC-02 | Flow US-02, the branch where the end time has not passed: exact remaining time kept, resume from it |
+| AC-03 | Flow US-03, the confirm branch |
+| AC-04 | Flow US-03, the tick loop behind the question and the decline branch (Cancel, Esc, click outside, focus back on Reset) |
+| AC-05 | Flow US-03, the branch where the end time passes while the question is open, then confirm or decline |
+| AC-06 | Flow US-05, settle to finished, focus on Reset, then Reset to idle with no question |
+| AC-07 | Flow US-05, the branch where the Owner looks for Start |
+| AC-08 | Flow US-02, the stale-screen branch |
+| AC-09 | Flow US-01, rounded-up seconds: 25:00 after Start, down to 00:01 in the loop. 00:00 appears only in finished (Flow US-05) |
+| AC-10 | Flow US-04, the clock-jump branches: backward with re-anchoring, forward, forward past the end time |
+| AC-11 | Flow US-04, the return branch where the end time has not passed |
+| AC-12 | Flow US-04, the asleep branch, then the return branch where the end time has passed |
+| AC-13 | Flow US-01, the closing note. Partly non-runtime: isolation comes from having no cross-tab channel (SAD §8), not from a message, so a second tab is a separate instance of the same flow |
+| AC-14 | Flow US-01, the optional branch where Pause comes within 500 ms of Start |
+| AC-15 | Flow US-03, the stale-screen branch |
+
+**Flagged for later stages (flags only, nothing decided here):**
+
+- **No schema change.** No flow persists anything. The only state notes say "tab memory only", so `data-model` has nothing to index.
+- **Every flow is synchronous.** The boundary timeout and the visibility and focus events are in-tab browser callbacks, not queued jobs, webhooks or third-party callbacks. So there is no idempotency key, no retry and no dead-letter branch. A repeated or late `tick` is harmless, because the settle step makes it idempotent (ADR-0001).
+- **ADR-0002 refinement (candidate, not written):** the flows cancel the pending boundary timeout whenever the period leaves running (paused, idle after reset, finished), and reschedule it on resume and on return to the tab. ADR-0002 does not say this outright. Record it in ADR-0002's consequences or via `/sdd:decide-adr` if the Owner wants it pinned.
+- **No new participants.** Every participant maps to a §5 container. The two design-seeded flows above keep their named participants and were left unchanged.
+
 ## 7. Deployment view
 
 <!-- N/A: reuses existing deployment unit, no infra change -->
