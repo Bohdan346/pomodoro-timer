@@ -18,7 +18,7 @@
         "src/core/index.ts"
       ],
       "file": "docs/features/focus-period/tasks/core-focus-period-state-and-settle.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

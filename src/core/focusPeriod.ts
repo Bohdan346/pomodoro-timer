@@ -1,0 +1,131 @@
+// The focus period as a settle-first reducer (feature ADR-0001).
+// Pure: every action carries `now` (ms since epoch); nothing here reads a clock.
+
+type Common = {
+  /** Full length of a focus period, in ms. */
+  lengthMs: number;
+  /** Whether the "Reset focus period?" question is open (SCR-02). */
+  resetQuestionOpen: boolean;
+};
+
+export type FocusPeriodState =
+  | (Common & { status: 'idle' })
+  | (Common & {
+      status: 'running';
+      /** Wall-clock moment the period finishes. Remaining time = endsAt - now. */
+      endsAt: number;
+      /** When Start was pressed (drives the 500 ms Pause guard). */
+      startedAt: number;
+      /** The latest `now` this running state has seen (backward-jump detection). */
+      lastNow: number;
+    })
+  | (Common & { status: 'paused'; /** Exact remaining time, not rounded. */ remainingMs: number })
+  | (Common & { status: 'finished' });
+
+export type FocusPeriodAction =
+  | { type: 'start'; now: number }
+  | { type: 'pause'; now: number }
+  | { type: 'resume'; now: number }
+  | { type: 'tick'; now: number }
+  | { type: 'resetPressed'; now: number }
+  | { type: 'resetConfirmed'; now: number }
+  | { type: 'resetDeclined'; now: number };
+
+export function initialFocusPeriod(lengthMs: number): FocusPeriodState {
+  return { status: 'idle', lengthMs, resetQuestionOpen: false };
+}
+
+/** Running and the end time has passed → finished. Anything else is returned as is. */
+function settle(state: FocusPeriodState, now: number): FocusPeriodState {
+  if (state.status !== 'running') return state;
+  if (now >= state.endsAt) {
+    return {
+      status: 'finished',
+      lengthMs: state.lengthMs,
+      resetQuestionOpen: state.resetQuestionOpen,
+    };
+  }
+  return state.lastNow === now ? state : { ...state, lastNow: now };
+}
+
+export function focusPeriodReducer(
+  state: FocusPeriodState,
+  action: FocusPeriodAction,
+): FocusPeriodState {
+  const settled = settle(state, action.now);
+  switch (action.type) {
+    case 'tick':
+      return settled;
+    case 'start':
+      if (settled.status !== 'idle') return settled;
+      return {
+        status: 'running',
+        lengthMs: settled.lengthMs,
+        resetQuestionOpen: false,
+        endsAt: action.now + settled.lengthMs,
+        startedAt: action.now,
+        lastNow: action.now,
+      };
+    case 'pause':
+    case 'resume':
+    case 'resetPressed':
+    case 'resetConfirmed':
+    case 'resetDeclined':
+      return settled;
+    default: {
+      const unknown: never = action;
+      throw new Error(`Unknown focus-period action: ${JSON.stringify(unknown)}`);
+    }
+  }
+}
+
+export type FocusStatus = FocusPeriodState['status'];
+
+export type FocusControls = {
+  /** `disabled` = visible but unavailable (finished); `hidden` = not shown. */
+  start: 'enabled' | 'disabled' | 'hidden';
+  pause: boolean;
+  resume: boolean;
+  reset: boolean;
+};
+
+export type FocusView = {
+  status: FocusStatus;
+  /** Remaining time, clamped to [0, lengthMs]. */
+  remainingMs: number;
+  /** Rounded-up whole seconds to show: 00:00 only when finished. */
+  displayedSeconds: number;
+  controls: FocusControls;
+  resetQuestionOpen: boolean;
+};
+
+const CONTROLS: Record<FocusStatus, FocusControls> = {
+  idle: { start: 'enabled', pause: false, resume: false, reset: false },
+  running: { start: 'hidden', pause: true, resume: false, reset: true },
+  paused: { start: 'hidden', pause: false, resume: true, reset: true },
+  finished: { start: 'disabled', pause: false, resume: false, reset: true },
+};
+
+function rawRemaining(state: FocusPeriodState): number {
+  switch (state.status) {
+    case 'idle':
+      return state.lengthMs;
+    case 'running':
+      return state.endsAt - state.lastNow;
+    case 'paused':
+      return state.remainingMs;
+    case 'finished':
+      return 0;
+  }
+}
+
+export function selectFocusView(state: FocusPeriodState): FocusView {
+  const remainingMs = Math.min(state.lengthMs, Math.max(0, rawRemaining(state)));
+  return {
+    status: state.status,
+    remainingMs,
+    displayedSeconds: Math.ceil(remainingMs / 1000),
+    controls: CONTROLS[state.status],
+    resetQuestionOpen: state.resetQuestionOpen,
+  };
+}

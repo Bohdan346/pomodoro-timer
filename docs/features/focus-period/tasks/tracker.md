@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | [Define the focus-period state, actions and settle-first reducer with start, tick and the view selector](./core-focus-period-state-and-settle.md) | domain | Богдан Желіба | M | — | todo | — |
+| T1 | [Define the focus-period state, actions and settle-first reducer with start, tick and the view selector](./core-focus-period-state-and-settle.md) | domain | Богдан Желіба | M | — | done | COMMIT |
 | T2 | [Add pause and resume to the reducer, with the stale-screen Pause rule and the 500 ms Start guard](./core-pause-resume-and-start-guard.md) | domain | Богдан Желіба | S | T1 | todo | — |
 | T3 | [Re-anchor the running state on a backward clock jump and clamp remaining time to [0, lengthMs]](./core-clock-jump-reanchoring.md) | domain | Богдан Желіба | S | T1 | todo | — |
 | T4 | [Add the reset question to the reducer: resetPressed, resetConfirmed, resetDeclined and the stale Reset](./core-reset-question.md) | domain | Богдан Желіба | S | T1 | todo | — |
