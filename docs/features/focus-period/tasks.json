@@ -255,7 +255,7 @@
         "e2e/focus-period.spec.ts"
       ],
       "file": "docs/features/focus-period/tasks/e2e-reset-and-return-flows.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

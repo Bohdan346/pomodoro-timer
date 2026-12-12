@@ -19,6 +19,6 @@
 | T9 | [Wire the reset question (SCR-02) into FocusTimer: open, confirm, decline, countdown behind it and focus back on Reset](./ui-focus-timer-reset-question.md) | ui | Богдан Желіба | S | T6, T8 | done | COMMIT |
 | T10 | [Replace the App placeholder with <FocusTimer lengthMs={FOCUS_LENGTH_MS} /> and update the App and smoke tests](./wiring-app-renders-focus-timer.md) | wiring | Богдан Желіба | S | T8 | done | COMMIT |
 | T11 | [Add Playwright checks for start, pause/resume, double-click guard and finish, keyboard-only use and ≤ 100 ms response](./e2e-run-pause-finish-flows.md) | tests | Богдан Желіба | M | T10 | done | COMMIT |
-| T12 | [Add Playwright checks for the reset question (confirm, Cancel, Esc, backdrop, finish behind it) and for returning to the tab or waking](./e2e-reset-and-return-flows.md) | tests | Богдан Желіба | M | T3, T9, T11 | todo | — |
+| T12 | [Add Playwright checks for the reset question (confirm, Cancel, Esc, backdrop, finish behind it) and for returning to the tab or waking](./e2e-reset-and-return-flows.md) | tests | Богдан Желіба | M | T3, T9, T11 | done | COMMIT |
 
 **Total:** 12 tasks, ~9 person-days (S = ½ day, M = 1 day).

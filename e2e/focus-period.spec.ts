@@ -210,3 +210,165 @@ test.describe('focus period — response time (QG-2)', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 });
+
+test.describe('focus period — reset question (US-03)', () => {
+  const dialog = (page: Page) => page.getByRole('dialog', { name: 'Reset focus period?' });
+  const inDialog = (page: Page, name: string) =>
+    dialog(page).getByRole('button', { name, exact: true });
+  /** The page's own Reset, outside the dialog. */
+  const pageReset = (page: Page) =>
+    page
+      .getByRole('region', { name: 'Focus timer' })
+      .locator(':scope > div > button', { hasText: /^Reset$/ });
+
+  async function startAndRun(page: Page, ms: number) {
+    await openWithClock(page);
+    await button(page, 'Start').click();
+    await elapse(page, ms);
+  }
+
+  test('Reset opens the question with Cancel focused; confirm → idle at 25:00 (AC-03)', async ({
+    page,
+  }) => {
+    await startAndRun(page, 60_010);
+    await pageReset(page).click();
+    await expect(dialog(page)).toBeVisible();
+    await expect(dialog(page)).toContainText('The timer goes back to 25:00.');
+    await expect(inDialog(page, 'Cancel')).toBeFocused();
+    await inDialog(page, 'Reset').click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(time(page, '25:00')).toBeVisible();
+    await expect(button(page, 'Start')).toBeEnabled();
+  });
+
+  test('Enter right after opening activates Cancel, so nothing is reset (AC-04)', async ({
+    page,
+  }) => {
+    await startAndRun(page, 60_010);
+    await pageReset(page).click();
+    await page.keyboard.press('Enter');
+    await expect(dialog(page)).toBeHidden();
+    await expect(status(page)).toHaveText('Running');
+    await expect(pageReset(page)).toBeFocused();
+  });
+
+  test('Cancel: the countdown keeps going behind the question, nothing changes, focus back on Reset; Tab stays in the question (AC-04)', async ({
+    page,
+  }) => {
+    await startAndRun(page, 60_010); // 24:00
+    await pageReset(page).click();
+    await page.clock.runFor(1000);
+    await expect(time(page, '23:59')).toBeVisible();
+    await page.clock.runFor(1000);
+    await expect(time(page, '23:58')).toBeVisible();
+
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab');
+      await expect(pageReset(page)).not.toBeFocused();
+      await expect(button(page, 'Pause')).not.toBeFocused();
+    }
+    await inDialog(page, 'Cancel').click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(status(page)).toHaveText('Running');
+    await expect(pageReset(page)).toBeFocused();
+  });
+
+  test('Esc on a paused period declines: the remaining time is kept, focus back on Reset (AC-04)', async ({
+    page,
+  }) => {
+    await startAndRun(page, 25 * 60_000 - 754_000 + 10); // 12:34
+    await button(page, 'Pause').click();
+    await pageReset(page).click();
+    await expect(dialog(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    await expect(status(page)).toHaveText('Paused');
+    await expect(time(page, '12:34')).toBeVisible();
+    await expect(pageReset(page)).toBeFocused();
+  });
+
+  test('a click outside the question declines (AC-04)', async ({ page }) => {
+    await startAndRun(page, 60_010);
+    await pageReset(page).click();
+    await expect(dialog(page)).toBeVisible();
+    await page.mouse.click(5, 5);
+    await expect(dialog(page)).toBeHidden();
+    await expect(status(page)).toHaveText('Running');
+    await expect(pageReset(page)).toBeFocused();
+  });
+
+  test('the end passes while the question is open: it stays open over 00:00; decline → finished, focus on Reset (AC-05)', async ({
+    page,
+  }) => {
+    await startAndRun(page, 25 * 60_000 - 3000 + 10); // 00:03
+    await pageReset(page).click();
+    await elapse(page, 3500);
+    await expect(time(page, '00:00')).toBeVisible();
+    await expect(status(page)).toHaveText(FINISHED_TEXT);
+    await expect(dialog(page)).toBeVisible();
+    await expect(inDialog(page, 'Cancel')).toBeFocused();
+
+    await inDialog(page, 'Cancel').click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(status(page)).toHaveText(FINISHED_TEXT);
+    await expect(pageReset(page)).toBeFocused();
+  });
+
+  test('the end passes while the question is open; confirm → idle at 25:00 (AC-05)', async ({
+    page,
+  }) => {
+    await startAndRun(page, 25 * 60_000 - 3000 + 10);
+    await pageReset(page).click();
+    await elapse(page, 3500);
+    await expect(status(page)).toHaveText(FINISHED_TEXT);
+    await inDialog(page, 'Reset').click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(time(page, '25:00')).toBeVisible();
+  });
+});
+
+test.describe('focus period — returning to the tab (US-04)', () => {
+  async function setVisibility(page: Page, state: 'visible' | 'hidden') {
+    await page.evaluate((s) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  }
+
+  /** Move the page's clock with no timers firing, like a throttled or sleeping tab. */
+  async function jumpWithoutUpdates(page: Page, ms: number) {
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.setSystemTime(now + ms);
+  }
+
+  test('20:00 left, 7 minutes away, tab shown again → 13:00 ± 1 s within 1 s (AC-11)', async ({
+    page,
+  }) => {
+    await openWithClock(page);
+    await button(page, 'Start').click();
+    await elapse(page, 5 * 60_000 + 10);
+    await expect(time(page, '20:00')).toBeVisible();
+
+    await setVisibility(page, 'hidden');
+    await jumpWithoutUpdates(page, 7 * 60_000);
+    await expect(time(page, '20:00')).toBeVisible(); // nothing ran while away
+    await setVisibility(page, 'visible');
+    await expect(page.getByText(/^13:0[01]$|^12:59$/)).toBeVisible({ timeout: 1000 });
+  });
+
+  test('15:00 left, 30 minutes asleep, window focused again → finished within 1 s (AC-12)', async ({
+    page,
+  }) => {
+    await openWithClock(page);
+    await button(page, 'Start').click();
+    await elapse(page, 10 * 60_000 + 10);
+    await expect(time(page, '15:00')).toBeVisible();
+
+    await jumpWithoutUpdates(page, 30 * 60_000);
+    await expect(time(page, '15:00')).toBeVisible(); // nothing ran while asleep
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(status(page)).toHaveText(FINISHED_TEXT, { timeout: 1000 });
+    await expect(time(page, '00:00')).toBeVisible();
+    await expect(button(page, 'Reset')).toBeFocused();
+  });
+});
