@@ -141,7 +141,7 @@
         "src/ui/useFocusPeriod.test.tsx"
       ],
       "file": "docs/features/focus-period/tasks/ui-use-focus-period-hook.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
