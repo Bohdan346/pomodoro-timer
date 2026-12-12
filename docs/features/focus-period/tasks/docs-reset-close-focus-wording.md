@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "XS"
 context_budget: "S"
 source: "_review/review-2026-12-12-r3.md R3-1"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T21 — Fix the SAD and ux-flows lines that still send focus to Reset after every close of the reset question
@@ -26,11 +26,11 @@ Review follow-up: **R3-1** in [`_review/review-2026-12-12-r3.md`](../_review/rev
 
 ## Checklist
 
-- [ ] `sad.md` §5 ConfirmDialog bullet: decline → Reset, confirm → Start
-- [ ] `ux-flows.md` platform decision: the same
-- [ ] `sad.md` §8 accessibility row: add the missing full stop
+- [x] `sad.md` §5 ConfirmDialog bullet: decline → Reset, confirm → Start
+- [x] `ux-flows.md` platform decision: the same
+- [x] `sad.md` §8 accessibility row: add the missing full stop
 
 ## Definition of Done
 
-- [ ] sad.md §5 ConfirmDialog bullet and ux-flows.md platform decision say: decline → Reset, confirm → Start; sad.md §8 accessibility row has its missing full stop.
-- [ ] `npm run lint` clean; `npm test` green
+- [x] sad.md §5 ConfirmDialog bullet and ux-flows.md platform decision say: decline → Reset, confirm → Start; sad.md §8 accessibility row has its missing full stop.
+- [x] `npm run lint` clean; `npm test` green

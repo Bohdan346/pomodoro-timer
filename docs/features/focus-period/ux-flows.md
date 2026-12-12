@@ -16,7 +16,7 @@ updated_at: "2026-12-12"
 
 - **Posture:** desktop-first. `docs/design-system.md` does not exist yet, so this follows spec §6 (latest desktop Chrome) and was confirmed by the Owner in this session. The main scenario is an Owner who works in other windows and tabs, or puts the laptop to sleep, and then comes back to the timer tab (US-04).
 - **One page, no navigation:** the whole feature lives on one screen (SCR-01). Every state (idle, running, paused, finished) is a state of that screen, not a separate page.
-- **Reset confirmation is an in-page question (SCR-02), not a browser window** (AC-04). The page behind it stays live. When the question closes, keyboard focus returns to Reset.
+- **Reset confirmation is an in-page question (SCR-02), not a browser window** (AC-04). The page behind it stays live. When the question closes, keyboard focus returns to Reset after a decline, and goes to Start (the primary control) after a confirm.
 - **Keyboard:** every control is an ordinary button reached with Tab and Enter. Unavailable controls are skipped by Tab. There are no shortcuts (§3).
 - **No persistence:** opening or reloading the page always lands on SCR-01 idle at 25:00 (§3). There is no "leave this page?" warning.
 - **Tab title unchanged** in this slice (§3, `period-end-cue` owns it).
