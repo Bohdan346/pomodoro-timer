@@ -292,7 +292,7 @@
         "e2e/smoke.spec.ts"
       ],
       "file": "docs/features/focus-period/tasks/e2e-second-tab-acts.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",

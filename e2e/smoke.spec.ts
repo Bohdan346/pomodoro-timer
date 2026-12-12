@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('app boots idle at 25:00 with Start', async ({ page }) => {
   await page.goto('./');
@@ -7,20 +7,52 @@ test('app boots idle at 25:00 with Start', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Start' })).toBeEnabled();
 });
 
-test('a second page opens idle at 25:00 while the first one runs (AC-13)', async ({
+test('a second tab gets its own idle period; acting there leaves the first running and counting (AC-13)', async ({
   page,
-  context,
+  browser,
 }) => {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Start' }).click();
-  await expect(page.getByRole('status')).toHaveText('Running');
+  const time = (p: Page, mmss: string) => p.getByText(mmss, { exact: true });
+  const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
 
-  const second = await context.newPage();
+  // Tab 1 runs on a paused fake clock, so "still counting" is checked without a real wait.
+  await page.clock.install({ time: new Date('2026-12-12T09:00:00.000Z') });
+  await page.clock.pauseAt(new Date('2026-12-12T09:00:00.000Z'));
+  await page.goto('./');
+  await button(page, 'Start').click();
+  await expect(page.getByRole('status')).toHaveText('Running');
+  await page.clock.runFor(1010);
+  await expect(time(page, '24:59')).toBeVisible();
+
+  // Tab 2: a separate browser context, as on another device.
+  const otherContext = await browser.newContext();
+  const second = await otherContext.newPage();
+  await second.clock.install({ time: new Date('2026-12-12T09:00:00.000Z') });
+  await second.clock.pauseAt(new Date('2026-12-12T09:00:00.000Z'));
   await second.goto('./');
-  await expect(second.getByText('25:00', { exact: true })).toBeVisible();
-  await expect(second.getByRole('button', { name: 'Start' })).toBeEnabled();
+  await expect(time(second, '25:00')).toBeVisible();
+  await expect(second.getByRole('status')).toHaveText('');
+  await expect(button(second, 'Start')).toBeEnabled();
+
+  // Act in tab 2: start, then reset with confirmation.
+  await button(second, 'Start').click();
+  await expect(second.getByRole('status')).toHaveText('Running');
+  await second.clock.runFor(600); // past the 500 ms Start guard
+  await button(second, 'Reset').click();
+  await second
+    .getByRole('dialog', { name: 'Reset focus period?' })
+    .getByRole('button', { name: 'Reset', exact: true })
+    .click();
+  await expect(time(second, '25:00')).toBeVisible();
   await expect(second.getByRole('status')).toHaveText('');
 
+  // Tab 1 is untouched and still counting.
   await expect(page.getByRole('status')).toHaveText('Running');
-  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(time(page, '24:59')).toBeVisible();
+  await expect(button(page, 'Pause')).toBeVisible();
+  await page.clock.runFor(1000);
+  await expect(time(page, '24:58')).toBeVisible();
+  await page.clock.runFor(1000);
+  await expect(time(page, '24:57')).toBeVisible();
+
+  await otherContext.close();
 });

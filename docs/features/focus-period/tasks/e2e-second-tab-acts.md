@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "S"
 context_budget: "S"
 source: "_review/review-2026-12-12.md F2"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T14 — Strengthen the AC-13 e2e check: act in a second, separate context and show the first tab keeps running and counting
