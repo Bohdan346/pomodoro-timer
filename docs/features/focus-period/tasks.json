@@ -39,7 +39,7 @@
         "src/core/index.ts"
       ],
       "file": "docs/features/focus-period/tasks/core-pause-resume-and-start-guard.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

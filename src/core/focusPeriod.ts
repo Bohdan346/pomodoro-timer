@@ -31,6 +31,9 @@ export type FocusPeriodAction =
   | { type: 'resetConfirmed'; now: number }
   | { type: 'resetDeclined'; now: number };
 
+/** A Pause within this many ms of Start is ignored (a double-clicked Start, AC-14). */
+export const START_GUARD_MS = 500;
+
 export function initialFocusPeriod(lengthMs: number): FocusPeriodState {
   return { status: 'idle', lengthMs, resetQuestionOpen: false };
 }
@@ -67,7 +70,26 @@ export function focusPeriodReducer(
         lastNow: action.now,
       };
     case 'pause':
+      // A stale Pause (the settle just finished the period) lands here as finished: not applied.
+      if (settled.status !== 'running') return settled;
+      if (action.now - settled.startedAt < START_GUARD_MS) return settled;
+      return {
+        status: 'paused',
+        lengthMs: settled.lengthMs,
+        resetQuestionOpen: settled.resetQuestionOpen,
+        remainingMs: settled.endsAt - action.now,
+      };
     case 'resume':
+      if (settled.status !== 'paused') return settled;
+      return {
+        status: 'running',
+        lengthMs: settled.lengthMs,
+        resetQuestionOpen: settled.resetQuestionOpen,
+        endsAt: action.now + settled.remainingMs,
+        // The 500 ms guard covers Start only, so Resume must not re-arm it.
+        startedAt: action.now - START_GUARD_MS,
+        lastNow: action.now,
+      };
     case 'resetPressed':
     case 'resetConfirmed':
     case 'resetDeclined':
