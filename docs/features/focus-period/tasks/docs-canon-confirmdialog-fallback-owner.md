@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "XS"
 context_budget: "S"
 source: "_review/review-2026-12-12-r3.md R3-4"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T24 — Say in the design canon that the calling screen, not ConfirmDialog, handles the opener-gone focus fallback
@@ -26,10 +26,10 @@ Review follow-up: **R3-4** in [`_review/review-2026-12-12-r3.md`](../_review/rev
 
 ## Checklist
 
-- [ ] `ConfirmDialog` inventory row: state the caller owns the fallback
-- [ ] Confirmations rule: the same, pointing at `focusWasLost` in `FocusTimer.tsx`
+- [x] `ConfirmDialog` inventory row: state the caller owns the fallback
+- [x] Confirmations rule: the same, pointing at `focusWasLost` in `FocusTimer.tsx`
 
 ## Definition of Done
 
-- [ ] `docs/design-system.md` ConfirmDialog row and Confirmations rule say the caller must move focus itself when the opener is gone (see `focusWasLost` in `FocusTimer.tsx`).
-- [ ] `npm run lint` clean; `npm test` green
+- [x] `docs/design-system.md` ConfirmDialog row and Confirmations rule say the caller must move focus itself when the opener is gone (see `focusWasLost` in `FocusTimer.tsx`).
+- [x] `npm run lint` clean; `npm test` green
