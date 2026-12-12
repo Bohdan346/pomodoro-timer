@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | T1 | [Define the focus-period state, actions and settle-first reducer with start, tick and the view selector](./core-focus-period-state-and-settle.md) | domain | Богдан Желіба | M | — | done | COMMIT |
 | T2 | [Add pause and resume to the reducer, with the stale-screen Pause rule and the 500 ms Start guard](./core-pause-resume-and-start-guard.md) | domain | Богдан Желіба | S | T1 | done | COMMIT |
-| T3 | [Re-anchor the running state on a backward clock jump and clamp remaining time to [0, lengthMs]](./core-clock-jump-reanchoring.md) | domain | Богдан Желіба | S | T1 | todo | — |
+| T3 | [Re-anchor the running state on a backward clock jump and clamp remaining time to [0, lengthMs]](./core-clock-jump-reanchoring.md) | domain | Богдан Желіба | S | T1 | done | COMMIT |
 | T4 | [Add the reset question to the reducer: resetPressed, resetConfirmed, resetDeclined and the stale Reset](./core-reset-question.md) | domain | Богдан Желіба | S | T1 | todo | — |
 | T5 | [Create the shared Button component (primary/secondary, native disabled) and register it in the design canon](./ui-button-component.md) | ui | Богдан Желіба | S | — | todo | — |
 | T6 | [Create the shared ConfirmDialog on a native <dialog> with Esc/backdrop decline and focus return, plus the jsdom stub](./ui-confirm-dialog-component.md) | ui | Богдан Желіба | M | T5 | todo | — |

@@ -38,9 +38,17 @@ export function initialFocusPeriod(lengthMs: number): FocusPeriodState {
   return { status: 'idle', lengthMs, resetQuestionOpen: false };
 }
 
-/** Running and the end time has passed → finished. Anything else is returned as is. */
-function settle(state: FocusPeriodState, now: number): FocusPeriodState {
-  if (state.status !== 'running') return state;
+/**
+ * Bring a running state up to `now`: re-anchor on a backward clock jump (so it never adds time),
+ * then finish it if the end time has passed. Anything not running is returned as is.
+ */
+function settle(input: FocusPeriodState, now: number): FocusPeriodState {
+  if (input.status !== 'running') return input;
+  const shift = Math.min(0, now - input.lastNow);
+  const state =
+    shift === 0
+      ? input
+      : { ...input, endsAt: input.endsAt + shift, startedAt: input.startedAt + shift };
   if (now >= state.endsAt) {
     return {
       status: 'finished',

@@ -208,3 +208,63 @@ describe('Start double-click guard (AC-14)', () => {
     });
   });
 });
+
+describe('clock jumps (AC-10)', () => {
+  // 12:00 left exactly → shown last at now = at1200.
+  const at1200 = T0 + LENGTH - 720_000;
+  const shownAt1200 = () => tick(started(), at1200);
+
+  it.each([
+    ['10 s', 10_000],
+    ['2 h', 7_200_000],
+  ])('a %s backward jump keeps 12:00, then 11:59 a second later', (_, jump) => {
+    const back = at1200 - jump;
+    const afterJump = tick(shownAt1200(), back);
+    expect(afterJump.status).toBe('running');
+    expect(selectFocusView(afterJump).remainingMs).toBe(720_000);
+    expect(selectFocusView(afterJump).displayedSeconds).toBe(720);
+    expect(selectFocusView(tick(afterJump, back + 1000)).displayedSeconds).toBe(719);
+  });
+
+  it('a backward jump never shows more than 25:00', () => {
+    const afterJump = tick(started(), T0 - 7_200_000);
+    expect(selectFocusView(afterJump).displayedSeconds).toBe(1500);
+    expect(selectFocusView(afterJump).remainingMs).toBeLessThanOrEqual(LENGTH);
+  });
+
+  it('a backward jump shifts startedAt too, so the Start guard covers exactly 500 ms of real time', () => {
+    const back = tick(started(), T0 - 60_000); // jumped back 60 s right after Start
+    expect(pause(back, T0 - 60_000 + 499).status).toBe('running');
+    expect(pause(back, T0 - 60_000 + 500).status).toBe('paused');
+  });
+
+  it('a backward jump, then the guard never blocks Pause later on', () => {
+    const back = tick(shownAt1200(), at1200 - 7_200_000);
+    expect(pause(back, at1200 - 7_200_000 + 1).status).toBe('paused');
+  });
+
+  it('a forward jump short of endsAt shortens the remaining time', () => {
+    const fwd = tick(shownAt1200(), at1200 + 300_000);
+    expect(fwd.status).toBe('running');
+    expect(selectFocusView(fwd).displayedSeconds).toBe(420);
+  });
+
+  it('a forward jump past endsAt finishes at 00:00, never below', () => {
+    const fwd = tick(shownAt1200(), at1200 + 86_400_000);
+    expect(fwd.status).toBe('finished');
+    expect(selectFocusView(fwd).remainingMs).toBe(0);
+  });
+
+  it.each(['idle', 'paused'] as const)('a backward jump while %s changes nothing', (s) => {
+    const state = s === 'idle' ? idle() : pause(shownAt1200(), at1200);
+    expect(tick(state, at1200 - 7_200_000)).toBe(state);
+  });
+});
+
+describe('sleep (AC-12)', () => {
+  it('15:00 left, 30 minutes with no ticks, then a tick → finished', () => {
+    const at1500 = T0 + LENGTH - 900_000;
+    const asleep = tick(started(), at1500);
+    expect(tick(asleep, at1500 + 30 * 60_000).status).toBe('finished');
+  });
+});
