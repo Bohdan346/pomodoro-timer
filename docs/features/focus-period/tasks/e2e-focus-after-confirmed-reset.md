@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "XS"
 context_budget: "S"
 source: "_review/review-2026-12-12-r2.md R1"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T18 — Check in a real browser that a confirmed reset puts keyboard focus on Start
@@ -28,10 +28,10 @@ Review follow-up: **R1** in [`_review/review-2026-12-12-r2.md`](../_review/revie
 
 ## Checklist
 
-- [ ] After the confirmed reset in the reset-question confirm check, assert Start is focused
-- [ ] In the AC-05 check (finish behind the question, then confirm), assert Start is focused
+- [x] After the confirmed reset in the reset-question confirm check, assert Start is focused
+- [x] In the AC-05 check (finish behind the question, then confirm), assert Start is focused
 
 ## Definition of Done
 
-- [ ] `e2e/focus-period.spec.ts` asserts `toBeFocused()` on Start after both confirmed-reset paths; `npm run test:e2e` green.
-- [ ] `npm run lint` and `tsc -b` clean; `npm test` green
+- [x] `e2e/focus-period.spec.ts` asserts `toBeFocused()` on Start after both confirmed-reset paths; `npm run test:e2e` green.
+- [x] `npm run lint` and `tsc -b` clean; `npm test` green

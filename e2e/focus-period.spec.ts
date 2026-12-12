@@ -219,7 +219,7 @@ test.describe('focus period — reset question (US-03)', () => {
     await elapse(page, ms);
   }
 
-  test('Reset opens the question with Cancel focused; confirm → idle at 25:00 (AC-03)', async ({
+  test('Reset opens the question with Cancel focused; confirm → idle at 25:00, focus on Start (AC-03)', async ({
     page,
   }) => {
     await startAndRun(page, 60_010);
@@ -231,6 +231,8 @@ test.describe('focus period — reset question (US-03)', () => {
     await expect(dialog(page)).toBeHidden();
     await expect(time(page, '25:00')).toBeVisible();
     await expect(button(page, 'Start')).toBeEnabled();
+    // The page Reset that opened the question is gone, so focus goes to Start, not the page.
+    await expect(button(page, 'Start')).toBeFocused();
   });
 
   test('Enter right after opening activates Cancel, so nothing is reset (AC-04)', async ({
@@ -306,7 +308,7 @@ test.describe('focus period — reset question (US-03)', () => {
     await expect(pageReset(page)).toBeFocused();
   });
 
-  test('the end passes while the question is open; confirm → idle at 25:00 (AC-05)', async ({
+  test('the end passes while the question is open; confirm → idle at 25:00, focus on Start (AC-05)', async ({
     page,
   }) => {
     await startAndRun(page, 25 * 60_000 - 3000 + 10);
@@ -316,6 +318,7 @@ test.describe('focus period — reset question (US-03)', () => {
     await inDialog(page, 'Reset').click();
     await expect(dialog(page)).toBeHidden();
     await expect(time(page, '25:00')).toBeVisible();
+    await expect(button(page, 'Start')).toBeFocused();
   });
 });
 

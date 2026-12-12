@@ -368,7 +368,7 @@
         "e2e/focus-period.spec.ts"
       ],
       "file": "docs/features/focus-period/tasks/e2e-focus-after-confirmed-reset.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T19",
