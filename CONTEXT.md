@@ -1,6 +1,6 @@
 ---
 status: Living
-updated_at: "2026-12-10"
+updated_at: "2026-12-12"
 ---
 
 # Domain Context — pomodoro-timer
@@ -14,5 +14,5 @@ updated_at: "2026-12-10"
 ## Invariants
 
 - A focus period whose end time has passed is always finished: it can never be shown as running or be paused after its time is up.
-- The remaining time shown always stays between 00:00 and the focus length, whatever happens to the computer's clock.
+- The remaining time shown always stays between 00:00 and the focus length, whatever happens to the computer's clock, and while a focus period runs it never goes up: a backward clock jump does not add time.
 - 00:00 is shown only for a finished focus period; while running, the seconds round up.
