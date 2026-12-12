@@ -213,3 +213,92 @@ Traceability:
 - [ ] Does AC-12 (time asleep counts as elapsed) hold in Chrome on the Owner's own computer? It is inferred from the time rule (ADR-0002) and not verified by any source. Default now: assumed to hold; checked by hand during ship. — owner: Богдан Желіба, due: before `/sdd:ship focus-period`
 - [ ] Should the design canon be set up with `/sdd:design-system` before designing this feature, the first one with a screen (roadmap D2)? Default now: yes, run it before design. — owner: Богдан Желіба, due: before `/sdd:design focus-period`
 - [ ] Are the break lengths the classic 5 minutes (short) and 15 minutes (long), as the rest of roadmap D1 assumes? Default now: yes, 5 and 15 minutes. — owner: Богдан Желіба, due: before `/sdd:specify focus-break-cycle`
+
+## Test plan
+
+<!-- plan-tests (size S → inline). Every §5 AC maps to ≥1 test; levels are generic (no tool names). `implement` reads this map and writes the red tests against it; it does not re-decide the levels. -->
+
+**Levels used** (`target_surfaces: [web-frontend]`): **unit**: the pure reducer in `src/core/`, with fixed `now` values. **component**: `FocusTimer` / `ConfirmDialog` / `useFocusPeriod` rendered in isolation, with a controlled clock and timers. **e2e-through-UI**: the `ux-flows.md` flows driven through the built app in a real browser, with a controlled clock.
+Not used: integration (`<!-- N/A: this slice owns no dependency; nothing is stored, no network -->`), contract (`<!-- N/A: no boundary between participants; core↔ui is an in-process typed call -->`), visual-regression (`<!-- N/A: one screen with simple states; the repo has no snapshot-diff tool and the owner chose not to add one -->`), load (see below).
+
+### AC coverage
+
+| AC (spec.md §5) | Test name (intent-based) | Level | Expected outcome |
+|---|---|---|---|
+| AC-01 | starting an idle period makes it running with the full length left | unit | Running; the remaining time equals 25:00 at the start time |
+| AC-01 | each second from 25:00 down to 00:01 is shown exactly once, in order | component | Stepping the clock one second at a time shows 1500 distinct values, none skipped or repeated; Start is replaced by Pause and Reset |
+| AC-01 | Owner starts a focus period and sees it count down | e2e-through-UI | After Start the time goes 25:00 → 24:59, the state reads "Running", and Pause and Reset are offered |
+| AC-02 | pause keeps the exact remaining time and resume continues from it | unit | Pausing at 12:34.4 keeps 754.4 s; after any pause length, resuming leaves 754.4 s and the first change comes 0.4 s later |
+| AC-02 | paused display stays frozen and resumes counting from the same value | component | Display stays at 12:34 across a long clock advance, shows "Paused" with Resume and Reset, then counts down after Resume |
+| AC-02 | Owner pauses, waits and resumes without losing focus time | e2e-through-UI | Paused time stays put while the clock moves on; after Resume the countdown continues from the paused value |
+| AC-03 | confirming the reset question makes a running or paused period idle | unit | Both running and paused (including paused at 25:00) → idle at 25:00 after the reset is confirmed |
+| AC-03 | Reset opens an in-page question and confirming it returns to idle | component | The question opens; confirming closes it and shows 25:00 with Start |
+| AC-03 | Owner resets a period under way after confirming | e2e-through-UI | Reset → question → confirm → idle at 25:00 |
+| AC-04 | declining the reset question changes nothing | unit | Running stays running with the same end time; paused keeps its remaining time |
+| AC-04 | Cancel, Esc and a click outside each decline and return focus to Reset | component | For each of the three, the question closes, the state is unchanged, the countdown kept going behind the open question, and focus is on Reset |
+| AC-04 | Owner backs out of a reset by Cancel, Esc or clicking outside | e2e-through-UI | In a real browser dialog the countdown keeps going behind it; after each way of declining, the period is unchanged and focus is on Reset |
+| AC-05 | the period finishes while the reset question is open | unit | Once the end time passes with the question open, the state is finished and the question flag stays set; declining → finished, confirming → idle |
+| AC-05 | question stays open over a finished period, with focus kept inside | component | Behind the open question the time shows 00:00 and "Focus finished"; focus stays in the question; declining puts focus on Reset, confirming shows idle 25:00 |
+| AC-05 | Owner is still deciding on the reset when the period ends | e2e-through-UI | The question stays open while the page behind shows finished; declining lands on finished with focus on Reset |
+| AC-06 | reaching zero makes the period finished | unit | At the end time the state is finished, and Reset goes straight to idle without a question |
+| AC-06 | finished screen shows the message, the controls and focus on Reset | component | 00:00, the exact message, Start unavailable, no Pause, focus on Reset; Reset → idle 25:00 with no question |
+| AC-06 | Owner lets a period run to the end and resets it | e2e-through-UI | After the clock passes 25:00 the page shows finished with focus on Reset; Reset → idle 25:00 |
+| AC-07 | a finished period cannot be started | unit | A start action on a finished period leaves it finished |
+| AC-07 | Start is unavailable in the finished state and the message points to Reset | component | Start is visible but unavailable (announced as unavailable, not focusable); the message text is shown |
+| AC-07 | Owner cannot start a new period without resetting first | e2e-through-UI | In the finished state Start does nothing, and Tab skips it |
+| AC-08 | a stale Pause after the end time finishes the period, never pauses it | unit | Pause with `now` past the end time and no tick in between → finished, never paused |
+| AC-08 | pressing Pause after the end passed shows finished, not paused at 00:00 | component | Clock advanced past the end with no timer fired, then Pause → the finished screen; "Paused" is never shown |
+| AC-09 | displayed seconds round up | unit | The view at the start shows 25:00; with 0.3 s left it shows 00:01; 00:00 only for finished |
+| AC-09 | 00:00 appears only on the finished screen | component | During the final second 00:01 is shown; 00:00 appears together with "Focus finished" |
+| AC-10 | remaining time stays within the period length on any clock jump | unit | A backward jump of 10 s or 2 h at 12:00 left → still 12:00, then 11:59 one second later; a forward jump not past the end → less time left, never below 00:00; a forward jump past the end → finished |
+| AC-10 | the display never goes above 25:00 or below 00:00 on a clock jump | component | Same jumps applied to the rendered timer → the display follows the unit outcomes |
+| AC-11 | returning after 7 minutes away shows the true remaining time at once | component | 20:00 left, clock advanced 7 min with no timers fired, then a visibility change → 13:00 ±1 s shown immediately |
+| AC-11 | Owner comes back from another tab after 7 minutes | e2e-through-UI | Tab hidden, clock moved 7 min with no updates, tab shown → 13:00 ±1 s within 1 s |
+| AC-12 | returning after sleep past the end shows finished at once | component | 15:00 left, clock advanced 30 min with no timers fired; each return signal (tab visible, window focus, next update) → finished |
+| AC-12 | Owner wakes the computer after the period should have ended | e2e-through-UI | Sleep simulated as a 30-min clock jump with no updates, then a return → finished within 1 s (real sleep is checked by hand at ship, §8) |
+| AC-13 | a second tab gets its own idle period and cannot touch the running one | e2e-through-UI | Tab 1 running; a second, separate browser context opens at idle 25:00; acting in tab 2 leaves tab 1 running and counting |
+| AC-14 | a Pause within 500 ms of Start is ignored | unit | Pause 499 ms after Start → still running; Pause at 500 ms or later → paused |
+| AC-14 | double-clicking Start leaves the period running | component | Start, then Pause pressed 200 ms later → "Running", Pause still offered |
+| AC-14 | Owner double-clicks Start | e2e-through-UI | A real double-click on Start leaves the period running, not paused |
+| AC-15 | a stale Reset after the end time finishes the period without a question | unit | Reset with `now` past the end time → finished, question flag not set; a second Reset → idle |
+| AC-15 | the first Reset after the end passed shows finished and the second resets | component | Clock past the end with no timer fired, Reset → finished screen, no question, focus on Reset; Reset again → idle 25:00 |
+
+### Edge cases / error paths
+
+Error and authorization ACs each have their own rows above (AC-04, AC-05, AC-07, AC-14: error; AC-13: authorization). These boundary cases are also tested:
+
+- `now` exactly equal to the end time → expected: finished, never running with 00:00 shown (unit).
+- Pause exactly 500 ms after Start → expected: paused; at 499 ms → ignored (unit, see AC-14).
+- A paused period whose remaining time is 0.4 s → expected: shows 00:01 and stays paused; after resuming it finishes 0.4 s later (unit).
+- Opening or reloading the page while a period runs → expected: idle at 25:00, no "leave this page?" warning (e2e-through-UI, §3).
+- Esc pressed after the period finished behind the open question → expected: question closes, finished state, focus on Reset (component, see AC-05).
+- A click inside the question's box that is not on a button → expected: the question stays open (component; it is not a click outside).
+- A hidden tab with updates throttled to one per 60 s → expected: the state becomes finished at the first update after the end time, ≤ 60 s late, and is checked as state, not screen (component, §6 hidden-tab row).
+- Keyboard only: Tab and Enter reach every available control in each state, and an unavailable Start is skipped → expected: every flow can be finished without a mouse; the state is shown as text (e2e-through-UI, §6 keyboard row).
+- Start, Pause and Reset each produce a visible change ≤ 100 ms after the press (e2e-through-UI, §6 response row).
+
+### Test data
+
+- **Seed strategy:** no stored data and no fixtures (`data-model.md` §Test fixtures). Unit tests build reducer states inline from a fixed start time (e.g. `T0`) plus offsets in ms; component and e2e-through-UI tests set the clock to a fixed start time and move it forward explicitly. No test reads the real time.
+- **Integration dependency:** none. This slice owns no store, cache or network (`<!-- N/A: no integration tier -->`). The existing settings record is untouched and already covered by `src/storage/settings.test.ts`.
+- **Cleanup boundary:** per test. Each component test unmounts and restores real timers and the real clock; each e2e-through-UI test opens a fresh page in a fresh browser context, so no state leaks between runs (state lives only in tab memory and disappears with the page).
+
+### NFR validation (load)
+
+<!-- N/A: no numeric NFR for load (throughput / concurrency) — single-user, in-tab app; the numeric timing NFRs in §6 are single-action checks, mapped below to component and e2e-through-UI rows -->
+
+§6 timing and accessibility NFRs → where they are verified:
+
+- Accuracy ±1 s, tab visible → component (AC-01, AC-09 rows).
+- Correct to ±1 s within 1 s of returning to the tab → e2e-through-UI (AC-11 row).
+- Finished ≤ 1 s after the end time, tab visible → component (AC-06 row).
+- Finished ≤ 60 s late while hidden → component (the hidden-tab edge case).
+- Visible response ≤ 100 ms → e2e-through-UI (the response edge case).
+- Keyboard use, state as text → e2e-through-UI (the keyboard-only edge case).
+- Latest desktop Chrome → every e2e-through-UI test runs on Chromium in CI.
+
+### CI placement
+
+- **On every push and PR:** unit + component, the fast suites (`npm test`), plus lint and build.
+- **Also on every push and PR:** e2e-through-UI (`npm run test:e2e`). The suite is small (one spec file, AC-01–AC-14 flows) and CI already runs it on every push/PR (ADR-0004), so it is not moved to a schedule.
+- **By hand at ship:** real laptop sleep for AC-12 (§8 open question).
