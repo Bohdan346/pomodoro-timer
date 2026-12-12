@@ -64,6 +64,10 @@ Figma node; `implement` adds a row when it creates a new primitive.
 - **Validation:** on submit, with the message shown inline under the field (for future settings forms).
 - **Confirmations:** an in-page dialog over the current screen, never a browser `confirm()`. Esc
   or a click outside cancels it, and keyboard focus returns to the control that opened it
-  (focus-period SCR-02).
+  (focus-period SCR-02). If that control is gone after the dialog closes (for example a confirmed
+  reset removes the page's Reset), focus goes to the screen's primary control instead.
+- **Focus after a transition:** when a state change removes the control that has keyboard focus,
+  focus moves to the screen's primary control (focus-period: Start / Pause / Resume), never to the
+  page. Focus never moves on first render.
 - **Microcopy tone:** short, calm and plain: state the fact ("Paused", "Focus period finished")
   with no exclamation marks and no blame.

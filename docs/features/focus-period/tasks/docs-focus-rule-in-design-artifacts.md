@@ -10,8 +10,8 @@ owner: "Богдан Желіба"
 estimate: "XS"
 context_budget: "S"
 source: "_review/review-2026-12-12-r2.md R2"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T19 — Record the focus rule from T16 in the SAD, the design canon and screens.md
@@ -26,11 +26,11 @@ Review follow-up: **R2** in [`_review/review-2026-12-12-r2.md`](../_review/revie
 
 ## Checklist
 
-- [ ] `sad.md` accessibility row states the rule
-- [ ] `docs/design-system.md` Confirmations rule adds the "opener is gone" case
-- [ ] `screens.md` SCR-01 states note where focus lands
+- [x] `sad.md` accessibility row states the rule
+- [x] `docs/design-system.md` Confirmations rule adds the "opener is gone" case
+- [x] `screens.md` SCR-01 states note where focus lands
 
 ## Definition of Done
 
-- [ ] All three artifacts agree with `src/ui/FocusTimer.tsx`; docs-only, so no test is added (`tdd` RED step N/A).
-- [ ] `npm run lint` clean; `npm test` green
+- [x] All three artifacts agree with `src/ui/FocusTimer.tsx`; docs-only, so no test is added (`tdd` RED step N/A).
+- [x] `npm run lint` clean; `npm test` green

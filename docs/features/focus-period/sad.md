@@ -124,7 +124,8 @@ src/
 │   │                           + visibilitychange / focus listeners; returns view + actions
 │   ├── useFocusPeriod.test.tsx fake-timer tests (boundary schedule, hidden-tab rate, resync)
 │   ├── FocusTimer.tsx          SCR-01: remaining time (mm:ss), state text, controls,
-│   │                           keyboard focus moves (Reset on finish / question close)
+│   │                           keyboard focus moves (Reset on finish / decline,
+│   │                           else the primary control when the focused one is gone)
 │   ├── FocusTimer.module.css
 │   ├── FocusTimer.test.tsx
 │   ├── App.tsx                 renders <FocusTimer lengthMs={FOCUS_LENGTH_MS} />, replacing the placeholder
@@ -523,7 +524,7 @@ The feature ships inside the existing deployment unit: the static `dist/` folder
 |---|---|---|
 | Time | Only `src/ui/useFocusPeriod.ts` reads `Date.now()`. Core receives `now` in every action and never counts ticks. A running period stores `endsAt` (and `lastNow` for backward jumps, ADR-0001) | `CLAUDE.md` §Time; repo ADR-0002; SAD §4 |
 | Error handling | Expected situations are values: an action that does not apply to the current state (for example Pause while idle, or Resume while running) returns the state unchanged. Only programmer errors throw, such as the exhaustive `never` branch of the action switch | `CLAUDE.md` §Errors |
-| Accessibility | Controls are native `<button>` elements reached with Tab and Enter, and "unavailable" is the native `disabled` attribute. The state text (Running, Paused, "Focus finished — press Reset to start a new focus period.") sits in a `role="status"` live region, so screen readers announce state changes. The ticking time is deliberately **not** a live region, so it does not speak every second. Keyboard focus moves to Reset when the period finishes and when the reset question closes. State is never shown by colour alone | spec §5 controls table, §6 keyboard row; SAD §5 |
+| Accessibility | Controls are native `<button>` elements reached with Tab and Enter, and "unavailable" is the native `disabled` attribute. The state text (Running, Paused, "Focus finished — press Reset to start a new focus period.") sits in a `role="status"` live region, so screen readers announce state changes. The ticking time is deliberately **not** a live region, so it does not speak every second. Keyboard focus moves to Reset when the period finishes and when the reset question is declined. When a transition removes the focused control, or the control that opened the reset question, focus goes to the screen's primary control instead of falling to the page: Start after a confirmed reset or Reset on finished, Pause after Start or Resume, Resume after Pause. Focus never moves on first render State is never shown by colour alone | spec §5 controls table, §6 keyboard row; SAD §5 |
 | Logging / observability | None. There is no backend and no telemetry, and nothing leaves the tab. Defects are reported by the Owner and filed through `/sdd:fix` (spec §7) | spec §6.1, §7 |
 | Persistence | None in this slice. Timer state lives in React state only and is lost on reload, and `localStorage` is not touched | spec §3; SAD §2 |
 | Cross-tab isolation | No `BroadcastChannel`, `storage` events or shared workers. Each tab runs its own independent focus period, which is what makes AC-13 hold | spec §6.1; SAD §3 |
