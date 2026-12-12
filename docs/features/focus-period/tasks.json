@@ -473,6 +473,24 @@
       ],
       "file": "docs/features/focus-period/tasks/docs-canon-confirmdialog-fallback-owner.md",
       "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "Fix the ux-flows SCR-02 inventory row that still sends focus to Reset after a confirm",
+      "layer": "docs",
+      "deps": [
+        "T21"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05"
+      ],
+      "dod": "The SCR-02 inventory row in ux-flows.md says: decline → Reset, confirm → Start; no line in the feature's design docs still sends focus to Reset after a confirm.",
+      "files_hint": [
+        "docs/features/focus-period/ux-flows.md"
+      ],
+      "file": "docs/features/focus-period/tasks/docs-ux-flows-inventory-focus-wording.md",
+      "status": "todo"
     }
   ]
 }
