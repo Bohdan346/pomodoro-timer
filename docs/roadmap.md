@@ -40,10 +40,7 @@ None. Every step can already be stated precisely; nothing is fog.
 
 ## Open decisions
 
-| # | Question | Type | Owner | Blocks |
-|---|---|:---:|:---:|:---:|
-| D1 | Are the default lengths the classic 25 / 5 / 15 minutes? Focus = 25 min is decided ([`focus-period` spec](features/focus-period/spec.md) §1); 5 / 15 are still open | grilling | human | 3 |
-| D2 | Should the design canon be set up with `/sdd:design-system` before the first UI step, as the architecture map recommends? | task | human | 2 |
+None. D1, D2 and D3 are closed (see Decisions so far).
 
 ## Decisions so far
 
@@ -53,6 +50,8 @@ None. Every step can already be stated precisely; nothing is fog.
 - Timer rules live in a pure core that takes `now` as an argument, so a background tab can't make it drift → [`ADR-0002`](adr/0002-keep-timer-rules-in-a-pure-core.md)
 - Settings live in versioned `localStorage`, with no backend → [`ADR-0003`](adr/0003-store-settings-in-localstorage-without-a-backend.md)
 - CI runs on GitHub Actions and deploys to GitHub Pages → [`ADR-0004`](adr/0004-ci-with-github-actions-deploy-to-github-pages.md)
+- The default lengths are the classic 25 / 5 / 15 minutes: focus 25, short break 5, long break 15. The Owner decided this on 2026-12-13, and `custom-durations` will make all three adjustable. Roadmap D1 is closed → this file
+- The design canon was set up with `/sdd:design-system` (Figma) before the first UI step, `focus-period`, on 2026-12-12. Roadmap D2 is closed → [`docs/design-system.md`](design-system.md)
 - The GitHub repo `Bohdan346/pomodoro-timer` is public, `main` is the default branch, and Pages → Source is "GitHub Actions". Public, because Pages on a private repo needs a paid plan and the site would be public anyway. Roadmap D3 is closed, 2026-12-13 → this file
 - Long-break length is customizable, the interval stays fixed at 4, and the waves run as drafted. The owner decided this in the roadmap pass → this file
 
