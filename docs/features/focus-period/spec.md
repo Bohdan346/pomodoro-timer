@@ -2,7 +2,7 @@
 status: Draft
 owner: "Богдан Желіба"
 reviewers: ["Tech Lead", "Security Lead"]
-updated_at: "2026-12-12"
+updated_at: "2026-12-13"
 feature_size: "S"
 ---
 
@@ -210,7 +210,7 @@ Traceability:
 - [ ] Should `period-end-cue` show the remaining time in the tab title while a focus period runs? This slice leaves the title unchanged. Default now: no tab-title change until step 4. — owner: Богдан Желіба, due: before `/sdd:specify period-end-cue`
 - [ ] Is an end cue that can appear up to ~60 s late in a hidden Chrome tab acceptable for `period-end-cue` (§6, the hidden-tab row)? Default now: yes, the browser limit is accepted. — owner: Богдан Желіба, due: before `/sdd:specify period-end-cue`
 - [ ] How should focus lengths of 60 minutes or more be shown once `custom-durations` allows them: minutes:seconds or hours:minutes:seconds? Default now: minutes:seconds only, since the length is fixed at 25 minutes. — owner: Богдан Желіба, due: before `/sdd:specify custom-durations`
-- [ ] Does AC-12 (time asleep counts as elapsed) hold in Chrome on the Owner's own computer? It is inferred from the time rule (ADR-0002) and not verified by any source. Default now: assumed to hold; checked by hand during ship. — owner: Богдан Желіба, due: before `/sdd:ship focus-period`
+- [x] Does AC-12 (time asleep counts as elapsed) hold in Chrome on the Owner's own computer? It is inferred from the time rule (ADR-0002) and not verified by any source. **Resolved 2026-12-13: yes.** The Owner checked it by hand during ship, with a real sleep in desktop Chrome: the period showed as finished on waking. — owner: Богдан Желіба, due: before `/sdd:ship focus-period`
 - [ ] Should the design canon be set up with `/sdd:design-system` before designing this feature, the first one with a screen (roadmap D2)? Default now: yes, run it before design. — owner: Богдан Желіба, due: before `/sdd:design focus-period`
 - [ ] Are the break lengths the classic 5 minutes (short) and 15 minutes (long), as the rest of roadmap D1 assumes? Default now: yes, 5 and 15 minutes. — owner: Богдан Желіба, due: before `/sdd:specify focus-break-cycle`
 
