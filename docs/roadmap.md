@@ -24,7 +24,7 @@ The owner opens the Pomodoro timer in a browser at its GitHub Pages URL and runs
 | 3 | `focus-break-cycle` | Focus/break cycle with long break — focus → short break, with a long break after every 4th focus session and a visible session counter | `idea-brief.md` §7. Recommendation | S | idea |
 | 4 | `period-end-cue` | End-of-period visual cue — the page and the tab title change when a period ends | `idea-brief.md` §7. Recommendation | XS | idea |
 | 5 | `custom-durations` | Custom durations — set the focus, short-break and long-break lengths, saved across visits (the interval stays fixed at 4) | `idea-brief.md` §7. Recommendation | S | idea |
-| 6 | `github-pages-deploy` | Live on GitHub Pages — the first real deploy, so the app is reachable at its public URL | `architecture-map.md` §Constraints & known tech-debt | XS | idea |
+| 6 | `github-pages-deploy` | Live on GitHub Pages — the first real deploy, so the app is reachable at its public URL | `architecture-map.md` §Constraints & known tech-debt | XS | shipped |
 
 ## Not yet specified
 
@@ -44,7 +44,6 @@ None. Every step can already be stated precisely; nothing is fog.
 |---|---|:---:|:---:|:---:|
 | D1 | Are the default lengths the classic 25 / 5 / 15 minutes? Focus = 25 min is decided ([`focus-period` spec](features/focus-period/spec.md) §1); 5 / 15 are still open | grilling | human | 3 |
 | D2 | Should the design canon be set up with `/sdd:design-system` before the first UI step, as the architecture map recommends? | task | human | 2 |
-| D3 | Create the GitHub repo, push, and set Pages → Source to "GitHub Actions" | task | human | 6 |
 
 ## Decisions so far
 
@@ -54,6 +53,7 @@ None. Every step can already be stated precisely; nothing is fog.
 - Timer rules live in a pure core that takes `now` as an argument, so a background tab can't make it drift → [`ADR-0002`](adr/0002-keep-timer-rules-in-a-pure-core.md)
 - Settings live in versioned `localStorage`, with no backend → [`ADR-0003`](adr/0003-store-settings-in-localstorage-without-a-backend.md)
 - CI runs on GitHub Actions and deploys to GitHub Pages → [`ADR-0004`](adr/0004-ci-with-github-actions-deploy-to-github-pages.md)
+- The GitHub repo `Bohdan346/pomodoro-timer` is public, `main` is the default branch, and Pages → Source is "GitHub Actions". Public, because Pages on a private repo needs a paid plan and the site would be public anyway. Roadmap D3 is closed, 2026-12-13 → this file
 - Long-break length is customizable, the interval stays fixed at 4, and the waves run as drafted. The owner decided this in the roadmap pass → this file
 
 ## Dependency graph
@@ -80,5 +80,6 @@ flowchart LR
 
 | Step | Shipped | Link |
 |---|---|---|
-| 1 · `_scaffold` | 2026-12-08 | commit `8f3e4df` (CI workflow present, first run pending step 6) |
+| 1 · `_scaffold` | 2026-12-08 | commit `8f3e4df` (the CI workflow first ran on GitHub with step 6, 2026-12-13) |
 | 2 · `focus-period` | 2026-12-12 | [changelog](features/focus-period/_ship/changelog.md) · [PR #1](https://github.com/Bohdan346/pomodoro-timer/pull/1) |
+| 6 · `github-pages-deploy` | 2026-12-13 | https://bohdan346.github.io/pomodoro-timer/ · first deploy from merge `5323cd1` ([CI run](https://github.com/Bohdan346/pomodoro-timer/actions/runs/49044954343)) |
