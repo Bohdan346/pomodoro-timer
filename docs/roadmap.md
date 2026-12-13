@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-12"
+updated_at: "2026-12-13"
 ---
 
 # Roadmap — pomodoro-timer
@@ -81,4 +81,4 @@ flowchart LR
 | Step | Shipped | Link |
 |---|---|---|
 | 1 · `_scaffold` | 2026-12-08 | commit `8f3e4df` (CI workflow present, first run pending step 6) |
-| 2 · `focus-period` | 2026-12-12 | [changelog](features/focus-period/_ship/changelog.md) · PR pending: no remote yet, see D3 |
+| 2 · `focus-period` | 2026-12-12 | [changelog](features/focus-period/_ship/changelog.md) · [PR #1](https://github.com/Bohdan346/pomodoro-timer/pull/1) |
