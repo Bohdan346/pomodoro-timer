@@ -18,7 +18,7 @@
         "src/core/index.ts"
       ],
       "file": "docs/features/focus-period/tasks/core-focus-period-state-and-settle.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
@@ -39,7 +39,7 @@
         "src/core/index.ts"
       ],
       "file": "docs/features/focus-period/tasks/core-pause-resume-and-start-guard.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
@@ -59,7 +59,7 @@
         "src/core/index.ts"
       ],
       "file": "docs/features/focus-period/tasks/core-clock-jump-reanchoring.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
@@ -82,7 +82,7 @@
         "src/core/index.ts"
       ],
       "file": "docs/features/focus-period/tasks/core-reset-question.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
@@ -100,7 +100,7 @@
         "docs/design-system.md"
       ],
       "file": "docs/features/focus-period/tasks/ui-button-component.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
@@ -121,7 +121,7 @@
         "docs/design-system.md"
       ],
       "file": "docs/features/focus-period/tasks/ui-confirm-dialog-component.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
@@ -141,7 +141,7 @@
         "src/ui/useFocusPeriod.test.tsx"
       ],
       "file": "docs/features/focus-period/tasks/ui-use-focus-period-hook.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
@@ -168,7 +168,7 @@
         "src/ui/FocusTimer.test.tsx"
       ],
       "file": "docs/features/focus-period/tasks/ui-focus-timer-screen.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
@@ -191,7 +191,7 @@
         "src/ui/FocusTimer.test.tsx"
       ],
       "file": "docs/features/focus-period/tasks/ui-focus-timer-reset-question.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
@@ -211,7 +211,7 @@
         "e2e/smoke.spec.ts"
       ],
       "file": "docs/features/focus-period/tasks/wiring-app-renders-focus-timer.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
@@ -232,7 +232,7 @@
         "e2e/focus-period.spec.ts"
       ],
       "file": "docs/features/focus-period/tasks/e2e-run-pause-finish-flows.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",
@@ -255,7 +255,242 @@
         "e2e/focus-period.spec.ts"
       ],
       "file": "docs/features/focus-period/tasks/e2e-reset-and-return-flows.md",
-      "status": "todo"
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Test clock jumps on the rendered timer: backward jumps never add time, forward jumps count down or finish (AC-10)",
+      "layer": "ui",
+      "deps": [
+        "T3",
+        "T7",
+        "T8"
+      ],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "`src/ui/FocusTimer.test.tsx` and `src/ui/useFocusPeriod.test.tsx` cover every AC-10 jump through the hook path; the test is shown to fail when re-anchoring is removed from `settle`.",
+      "files_hint": [
+        "src/ui/useFocusPeriod.test.tsx",
+        "src/ui/FocusTimer.test.tsx"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-clock-jump-rendered.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Strengthen the AC-13 e2e check: act in a second, separate context and show the first tab keeps running and counting",
+      "layer": "tests",
+      "deps": [
+        "T10"
+      ],
+      "acs": [
+        "AC-13"
+      ],
+      "dod": "`e2e/smoke.spec.ts` AC-13 check acts in tab 2 and proves tab 1 is still running and counting; `npm run test:e2e` green.",
+      "files_hint": [
+        "e2e/smoke.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/e2e-second-tab-acts.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Add the three missing edge-case tests: paused with 0.4 s left, reload while running, Esc after finishing behind the question",
+      "layer": "tests",
+      "deps": [
+        "T2",
+        "T9",
+        "T12"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-05"
+      ],
+      "dod": "The three tests exist and pass; `npm test` and `npm run test:e2e` green.",
+      "files_hint": [
+        "src/core/focusPeriod.test.ts",
+        "src/ui/FocusTimer.test.tsx",
+        "e2e/focus-period.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/edge-cases-paused-reload-esc.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Keep keyboard focus when a transition removes the focused control: move it to the replacement primary control",
+      "layer": "ui",
+      "deps": [
+        "T8",
+        "T9",
+        "T11"
+      ],
+      "acs": [],
+      "dod": "Focus never falls to `<body>` after a control press; component tests cover each transition; the e2e Tab-loop workaround is gone; gate clean.",
+      "files_hint": [
+        "src/ui/FocusTimer.tsx",
+        "src/ui/FocusTimer.test.tsx",
+        "e2e/focus-period.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-focus-follows-replaced-control.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Build the reset question body from lengthMs instead of the hard-coded 25:00",
+      "layer": "ui",
+      "deps": [
+        "T9"
+      ],
+      "acs": [],
+      "dod": "A component test with `lengthMs` = 10 min shows \"The timer goes back to 10:00.\"; the default still reads 25:00; gate clean.",
+      "files_hint": [
+        "src/ui/FocusTimer.tsx",
+        "src/ui/FocusTimer.test.tsx"
+      ],
+      "file": "docs/features/focus-period/tasks/ui-dialog-body-from-length.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Check in a real browser that a confirmed reset puts keyboard focus on Start",
+      "layer": "tests",
+      "deps": [
+        "T12",
+        "T16"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05"
+      ],
+      "dod": "`e2e/focus-period.spec.ts` asserts `toBeFocused()` on Start after both confirmed-reset paths; `npm run test:e2e` green.",
+      "files_hint": [
+        "e2e/focus-period.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/e2e-focus-after-confirmed-reset.md",
+      "status": "done"
+    },
+    {
+      "id": "T19",
+      "title": "Record the focus rule from T16 in the SAD, the design canon and screens.md",
+      "layer": "docs",
+      "deps": [
+        "T16"
+      ],
+      "acs": [],
+      "dod": "sad.md, docs/design-system.md and screens.md agree with FocusTimer.tsx: if the focused control or the dialog opener is gone, focus goes to the primary control.",
+      "files_hint": [
+        "docs/features/focus-period/sad.md",
+        "docs/design-system.md",
+        "docs/features/focus-period/screens.md"
+      ],
+      "file": "docs/features/focus-period/tasks/docs-focus-rule-in-design-artifacts.md",
+      "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Add a same-context second-tab check for AC-13 next to the separate-context one",
+      "layer": "tests",
+      "deps": [
+        "T14"
+      ],
+      "acs": [
+        "AC-13"
+      ],
+      "dod": "`e2e/smoke.spec.ts` has both a separate-context and a same-context AC-13 check; `npm run test:e2e` green.",
+      "files_hint": [
+        "e2e/smoke.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/e2e-same-context-second-tab.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Fix the SAD and ux-flows lines that still send focus to Reset after every close of the reset question",
+      "layer": "docs",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "sad.md §5 ConfirmDialog bullet and ux-flows.md platform decision say: decline → Reset, confirm → Start; sad.md §8 accessibility row has its missing full stop.",
+      "files_hint": [
+        "docs/features/focus-period/sad.md",
+        "docs/features/focus-period/ux-flows.md"
+      ],
+      "file": "docs/features/focus-period/tasks/docs-reset-close-focus-wording.md",
+      "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "Make the same-context AC-13 check act in tab 2 and show tab 1 keeps running",
+      "layer": "tests",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-13"
+      ],
+      "dod": "`e2e/smoke.spec.ts` same-context check starts and resets (confirmed) in tab 2 after it opens, then asserts tab 1 still shows Running with Pause; `npm run test:e2e` green.",
+      "files_hint": [
+        "e2e/smoke.spec.ts"
+      ],
+      "file": "docs/features/focus-period/tasks/e2e-same-context-second-tab-acts.md",
+      "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Add the finished-state exception to the design canon's focus-after-transition rule",
+      "layer": "docs",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-15"
+      ],
+      "dod": "`docs/design-system.md` focus-after-transition rule says a state may name its own focus target (focus-period finished → Reset, because Start is disabled).",
+      "files_hint": [
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/focus-period/tasks/docs-canon-finished-focus-exception.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Say in the design canon that the calling screen, not ConfirmDialog, handles the opener-gone focus fallback",
+      "layer": "docs",
+      "deps": [
+        "T19",
+        "T23"
+      ],
+      "acs": [],
+      "dod": "`docs/design-system.md` ConfirmDialog row and Confirmations rule say the caller must move focus itself when the opener is gone (see `focusWasLost` in `FocusTimer.tsx`).",
+      "files_hint": [
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/focus-period/tasks/docs-canon-confirmdialog-fallback-owner.md",
+      "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "Fix the ux-flows SCR-02 inventory row that still sends focus to Reset after a confirm",
+      "layer": "docs",
+      "deps": [
+        "T21"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05"
+      ],
+      "dod": "The SCR-02 inventory row in ux-flows.md says: decline → Reset, confirm → Start; no line in the feature's design docs still sends focus to Reset after a confirm.",
+      "files_hint": [
+        "docs/features/focus-period/ux-flows.md"
+      ],
+      "file": "docs/features/focus-period/tasks/docs-ux-flows-inventory-focus-wording.md",
+      "status": "done"
     }
   ]
 }

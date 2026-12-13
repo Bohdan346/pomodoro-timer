@@ -47,12 +47,13 @@ none in Figma. Change a token in the CSS file first, then update the Figma varia
 
 ## Component inventory
 
-No shared components exist yet: `src/ui/components/` holds only `.gitkeep`. The first UI feature
-(focus-period) registers each primitive here as `implement` creates it, citing `file:line` and the
-Figma node.
+Shared primitives live in `src/ui/components/`. Each row cites the code (`file:line`) and the
+Figma node; `implement` adds a row when it creates a new primitive.
 
 | Component | Source (`file:line` / node / URL) | States it supports | Notes |
 |---|---|---|---|
+| `Button` | `src/ui/components/Button.tsx:9` · Figma component set `7:15` | `variant=primary\|secondary` × default / focus (3px `--color-focus` ring) / disabled (native `disabled`, 40% opacity) | Native `<button>`, `type="button"` by default; forwards `ref` and every button prop. Radius 8px is a raw value (no radius token yet). Registered by focus-period T5 |
+| `ConfirmDialog` | `src/ui/components/ConfirmDialog.tsx:22` · Figma component `7:16` | closed / open (modal); declines via Cancel, Esc (`cancel` event) or backdrop click; confirms via the primary button | Native `<dialog>` + `showModal()`: inert page, focus trap, Esc. Initial focus on Cancel; on close focus moves to `returnFocusRef` and nothing else: if that control is gone, the calling screen must move focus itself (see `focusWasLost` in `src/ui/FocusTimer.tsx`). Copy comes from the caller. Width 400px, radius 12px and shadow `0 8px 24px rgb(0 0 0 / 20%)` are raw values. jsdom needs the stub in `src/test/setup.ts`. Registered by focus-period T6 |
 
 ## Interaction & writing conventions
 
@@ -63,6 +64,13 @@ Figma node.
 - **Validation:** on submit, with the message shown inline under the field (for future settings forms).
 - **Confirmations:** an in-page dialog over the current screen, never a browser `confirm()`. Esc
   or a click outside cancels it, and keyboard focus returns to the control that opened it
-  (focus-period SCR-02).
+  (focus-period SCR-02). If that control is gone after the dialog closes (for example a confirmed
+  reset removes the page's Reset), focus goes to the screen's primary control instead. The calling
+  screen does this, not `ConfirmDialog`: the dialog only focuses `returnFocusRef`, so a screen that
+  uses it must detect lost focus and move it (see `focusWasLost` in `src/ui/FocusTimer.tsx`).
+- **Focus after a transition:** when a state change removes the control that has keyboard focus,
+  focus moves to the screen's primary control (focus-period: Start / Pause / Resume), never to the
+  page, unless the new state names its own focus target (focus-period: finished → Reset, because
+  Start is disabled there). Focus never moves on first render.
 - **Microcopy tone:** short, calm and plain: state the fact ("Paused", "Focus period finished")
   with no exclamation marks and no blame.

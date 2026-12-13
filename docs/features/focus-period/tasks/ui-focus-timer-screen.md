@@ -9,8 +9,8 @@ files_hint: ["src/ui/FocusTimer.tsx", "src/ui/FocusTimer.module.css", "src/ui/Fo
 owner: "Богдан Желіба"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- The governing rule of this file: **inline the slice the task actually needs, name where it came

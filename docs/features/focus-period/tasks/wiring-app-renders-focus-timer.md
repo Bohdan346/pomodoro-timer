@@ -9,8 +9,8 @@ files_hint: ["src/ui/App.tsx", "src/ui/App.module.css", "src/ui/App.test.tsx", "
 owner: "Богдан Желіба"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- The governing rule of this file: **inline the slice the task actually needs, name where it came

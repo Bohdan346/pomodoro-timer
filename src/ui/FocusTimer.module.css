@@ -1,0 +1,26 @@
+.timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.time {
+  margin: 0;
+  font-size: var(--font-size-timer);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.status {
+  margin: 0;
+  min-height: 24px; /* always present, so the layout doesn't jump when the text appears */
+  font-size: var(--font-size-md);
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  gap: var(--space-3);
+}
